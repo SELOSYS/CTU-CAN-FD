@@ -149,10 +149,6 @@ architecture rtl of mac_bit_stuffing is
     signal same_bits_d          : unsigned(2 downto 0);
     signal tx_no_sof_val        : unsigned(1 downto 0);
 
-    -- Halt for CAN Core
-    signal data_halt_q          : std_logic;
-    signal data_halt_d          : std_logic;
-
     -----------------------------------------------------------------------------------------------
     -- Registered value of fixed stuffing.
     -----------------------------------------------------------------------------------------------
@@ -409,45 +405,13 @@ begin
         reg_q              => data_out_i        -- OUT
     );
 
-
     -----------------------------------------------------------------------------------------------
-    -- Halt register signals to CAN Core that it should wait for one clock cycle because stuff-bit
+    -- Halt signals to CAN Core that it should wait for one clock cycle because stuff-bit
     -- was inserted.
-    --
-    -- Next value for halt register:
-    --  1. Erase upon start of bit-stuffing, or when circuit is disabled.
-    --  2. Signal halt when stuff bit is inserted.
-    --  3. Erase when bit is processed, but stuff bit is not inserted.
     -----------------------------------------------------------------------------------------------
-    data_halt_d <= '0' when (enable_prev = '0' or stuff_enable = '0') else
-                   '1' when (tx_trigger = '1' and insert_stuff_bit = '1') else
-                   '0' when (tx_trigger = '1') else
-                   data_halt_q;
-
-    -----------------------------------------------------------------------------------------------
-    -- Data halt register is updated in Stuff pipeline stage. But information that stuff bit is
-    -- inserted is already needed by TX Shift register in the same cycle so that it stalls and does
-    -- not shift out data (Data would get lost). So we bypass data_halt signal if there is a change
-    -- so that this information is available one clock cycle earlier!
-    -----------------------------------------------------------------------------------------------
-    data_halt <= data_halt_q when (data_halt_q = data_halt_d) else
-                 data_halt_d;
-
-    -----------------------------------------------------------------------------------------------
-    -- Halt register
-    -----------------------------------------------------------------------------------------------
-    i_dff_halt_reg : entity ctu_can_fd_rtl.dff_arst
-    generic map (
-        G_RESET_POLARITY   => '0',
-        G_RST_VAL          => '0'
-    )
-    port map (
-        arst               => rst_n,            -- IN
-        clk                => clk_sys,          -- IN
-        reg_d              => data_halt_d,      -- IN
-
-        reg_q              => data_halt_q       -- OUT
-    );
+    data_halt <= '0' when (enable_prev = '0' or stuff_enable = '0') else
+                 '1' when (insert_stuff_bit = '1') else
+                 '0';
 
     -----------------------------------------------------------------------------------------------
     -- Propagating internal signals to output

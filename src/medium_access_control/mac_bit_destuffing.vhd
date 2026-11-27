@@ -164,10 +164,6 @@ architecture rtl of mac_bit_destuffing is
     signal same_bits_add        : unsigned(2 downto 0);
     signal same_bits_erase      : std_logic;
 
-    -- Register with flag that bit was destuffed from serial stream
-    signal destuffed_q          : std_logic;
-    signal destuffed_d          : std_logic;
-
     -- Counter of destuffed bits by non-fixed bit stuffing.
     signal dst_ctr_q            : unsigned(2 downto 0);
     signal dst_ctr_d            : unsigned(2 downto 0);
@@ -199,9 +195,9 @@ begin
     -- Detection of change on fixed stuff settings upon mismatch between actual and registered
     -- value of fixed stuff settings from previous bit.
     -----------------------------------------------------------------------------------------------
-    non_fix_to_fix_chng    <= '1' when (fixed_stuff = '1' and fixed_prev_q = '0')
-                                  else
-                              '0';
+    non_fix_to_fix_chng <= '1' when (fixed_stuff = '1' and fixed_prev_q = '0')
+                               else
+                           '0';
 
     -----------------------------------------------------------------------------------------------
     -- Number of stuff bits is reached when:
@@ -335,33 +331,9 @@ begin
         end if;
     end process;
 
-    -----------------------------------------------------------------------------------------------
-    -- Destuffed flag - next value:
-    --  1. Erase when circuit is disabled.
-    --  2. Set when bit is processed and destuffed.
-    --  3. Erase when bit is processed but should not be discarded.
-    --  4. Keep value otherwise.
-    -----------------------------------------------------------------------------------------------
-    destuffed_d <= '0' when (destuff_enable = '0') else
-                   '1' when (rx_trigger = '1' and discard_stuff_bit = '1') else
-                   '0' when (rx_trigger = '1') else
-                   destuffed_q;
-
-    -----------------------------------------------------------------------------------------------
-    -- Destuffed flag - register assignment
-    -----------------------------------------------------------------------------------------------
-    i_dff_destuffed_flag_reg : entity ctu_can_fd_rtl.dff_arst
-    generic map (
-        G_RESET_POLARITY   => '0',
-        G_RST_VAL          => '0'
-    )
-    port map (
-        arst               => rst_n,            -- IN
-        clk                => clk_sys,          -- IN
-        reg_d              => destuffed_d,      -- IN
-
-        reg_q              => destuffed_q       -- OUT
-    );
+    destuffed <= '0' when (destuff_enable = '0') else
+                 '1' when (discard_stuff_bit = '1') else
+                 '0';
 
     stuff_err <= '1' when (rx_trigger = '1' and stuff_rule_violate = '1') else
                  '0';
@@ -394,12 +366,6 @@ begin
     -----------------------------------------------------------------------------------------------
     -- Propagation to output
     -----------------------------------------------------------------------------------------------
-
-    -- We need to update in the same cycle since both WBS and NBS CRCs are calculated from the
-    -- same RX trigger! Thus information about RX bit being destuffed must be available right in
-    -- the same cycle!
-    destuffed <= destuffed_d;
-
     dst_ctr   <= std_logic_vector(dst_ctr_q);
 
 end architecture;
