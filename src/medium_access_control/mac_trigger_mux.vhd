@@ -155,6 +155,7 @@ end entity;
 architecture rtl of mac_trigger_mux is
 
     signal tx_trigger_q       :      std_logic;
+    signal data_halt_q        :      std_logic;
 
 begin
 
@@ -206,7 +207,24 @@ begin
         reg_q              => tx_trigger_q      -- OUT
     );
 
-    crc_trig_tx_wbs <= '0' when (fixed_stuff = '1' and data_halt = '1') else
+    -----------------------------------------------------------------------------------------------
+    -- Data halt for CRC from TX with bit stuffing needs to be registered since it stops 
+    -- being valid with TX trigger!
+    -----------------------------------------------------------------------------------------------
+    i_dff_halt_reg : entity ctu_can_fd_rtl.dff_arst
+    generic map (
+        G_RESET_POLARITY   => '0',
+        G_RST_VAL          => '0'
+    )
+    port map (
+        arst               => rst_n,            -- IN
+        clk                => clk_sys,          -- IN
+        reg_d              => data_halt,        -- IN
+
+        reg_q              => data_halt_q       -- OUT
+    );
+
+    crc_trig_tx_wbs <= '0' when (fixed_stuff = '1' and data_halt_q = '1') else
                        '1' when (tx_trigger_q = '1') else
                        '0';
 
