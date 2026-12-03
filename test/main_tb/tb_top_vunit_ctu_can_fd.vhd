@@ -97,7 +97,7 @@ entity tb_top_ctu_can_fd is
         elem_test_from          : natural := 0;
         elem_test_to            : natural := 0;
         log_level               : t_log_verbosity := verbosity_info;
-        func_cov_en             : boolean := true;
+        func_cov_en             : boolean := false;
 
         iterations              : natural := 1;
         timeout                 : string := "10 ms";
