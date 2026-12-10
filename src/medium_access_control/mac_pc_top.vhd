@@ -388,8 +388,9 @@ entity mac_pc_top is
         -- Control signals
         -------------------------------------------------------------------------------------------
         -- Current bit-rate
-        bit_rate_d              : out t_bit_rate;
-        bit_rate_q              : out t_bit_rate;
+        switch_to_nominal       : out std_logic;
+        switch_to_data          : out std_logic;
+        bit_rate                : in  t_bit_rate;
 
         -- Sample point control
         is_secondary_sample     : out std_logic;
@@ -724,8 +725,9 @@ begin
         decrement_rec           => decrement_rec,           -- OUT
 
         -- Other control signals
-        bit_rate_d              => bit_rate_d,              -- OUT
-        bit_rate_q              => bit_rate_q,              -- OUT
+        switch_to_nominal       => switch_to_nominal,       -- OUT
+        switch_to_data          => switch_to_data,          -- OUT
+        bit_rate                => bit_rate,                -- IN
         is_secondary_sample     => is_secondary_sample,     -- OUT
         sync_control            => sync_control,            -- OUT
         ssp_reset               => ssp_reset,               -- OUT
@@ -989,7 +991,7 @@ begin
     --  report "Unit can't be transmitter and receiver simultaneously!";
 
     -- psl no_h_sync_in_data_bit_rate_asrt : assert always
-    --  (sync_control = HARD_SYNC) -> (bit_rate_q = BIT_RATE_NOMINAL)
+    --  (sync_control = HARD_SYNC) -> (bit_rate = BIT_RATE_NOMINAL)
     --  report "Hard synchronisation shall be used in Nominal bit rate only!";
 
     -- psl no_simul_err_req_asrt : assert never

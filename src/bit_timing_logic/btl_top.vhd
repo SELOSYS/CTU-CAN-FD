@@ -116,7 +116,9 @@ entity btl_top is
         -- Control Interface to PC FSM
         -------------------------------------------------------------------------------------------
         sync_edge               : in  std_logic;
-        bit_rate_d              : in  t_bit_rate;
+        switch_to_nominal       : in  std_logic;
+        switch_to_data          : in  std_logic;
+        bit_rate                : out t_bit_rate;
         sync_control            : in  std_logic_vector(1 downto 0);
         no_pos_resync           : in  std_logic;
 
@@ -185,7 +187,9 @@ begin
 
         -- Control Interface from PC FSM
         sync_edge               => sync_edge,               -- IN
-        bit_rate_d              => bit_rate_d,              -- IN
+        switch_to_nominal       => switch_to_nominal,       -- IN
+        switch_to_data          => switch_to_data,          -- IN
+        bit_rate                => bit_rate,                -- IN
         sync_control            => sync_control,            -- IN
         no_pos_resync           => no_pos_resync,           -- IN
 

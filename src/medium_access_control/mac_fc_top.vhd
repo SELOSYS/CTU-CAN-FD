@@ -136,7 +136,7 @@ entity mac_fc_top is
         -- Protocol control Interface
         -------------------------------------------------------------------------------------------
         -- Current bit-rate
-        bit_rate_q              : in  t_bit_rate;
+        bit_rate                : in  t_bit_rate;
 
         -- Set unit to error active (after re-integration). Erases eror counters to 0.
         set_err_active          : in  std_logic;
@@ -241,7 +241,7 @@ begin
         rst_n                   => rst_n,                    -- IN
         scan_mode               => scan_mode,                -- IN
 
-        bit_rate_q              => bit_rate_q,               -- IN
+        bit_rate                => bit_rate,                 -- IN
         inc_one                 => inc_one,                  -- IN
         inc_eight               => inc_eight,                -- IN
         dec_one                 => dec_one,                  -- IN

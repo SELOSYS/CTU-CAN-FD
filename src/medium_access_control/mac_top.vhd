@@ -298,7 +298,9 @@ entity mac_top is
         no_pos_resync           : out std_logic;
 
         -- Bit rate control
-        bit_rate_d              : out t_bit_rate;
+        switch_to_nominal       : out std_logic;
+        switch_to_data          : out std_logic;
+        bit_rate                : in  t_bit_rate;
 
         -- Sample point control
         is_secondary_sample     : out std_logic;
@@ -465,8 +467,6 @@ architecture rtl of mac_top is
     -- Error warning limit status
     signal mr_status_ewl            : std_logic;
 
-    signal bit_rate_q               : t_bit_rate;
-
 begin
 
     -----------------------------------------------------------------------------------------------
@@ -600,8 +600,9 @@ begin
         crc_21                  => crc_21,                      -- IN
 
         -- Control signals
-        bit_rate_d              => bit_rate_d,                  -- OUT
-        bit_rate_q              => bit_rate_q,                  -- OUT
+        switch_to_nominal       => switch_to_nominal,           -- OUT
+        switch_to_data          => switch_to_data,              -- OUT
+        bit_rate                => bit_rate,                    -- IN
         is_secondary_sample     => is_secondary_sample,         -- OUT
         sync_control            => sync_control,                -- OUT
         ssp_reset               => ssp_reset,                   -- OUT
@@ -675,7 +676,7 @@ begin
         is_receiver             => is_receiver,                 -- IN
 
         -- Protocol control Interface
-        bit_rate_q              => bit_rate_q,                  -- IN
+        bit_rate                => bit_rate,                    -- IN
         set_err_active          => set_err_active,              -- IN
         err_detected_d          => err_detected_d,              -- IN
         err_ctrs_unchanged      => err_ctrs_unchanged,          -- IN

@@ -115,7 +115,9 @@ entity btl_datapath is
         -- Control Interface from PC FSM
         -------------------------------------------------------------------------------------------
         sync_edge               : in  std_logic;
-        bit_rate_d              : in  t_bit_rate;
+        switch_to_nominal       : in  std_logic;
+        switch_to_data          : in  std_logic;
+        bit_rate                : out t_bit_rate;
         sync_control            : in  std_logic_vector(1 downto 0);
         no_pos_resync           : in  std_logic;
 
@@ -202,8 +204,27 @@ architecture rtl of btl_datapath is
     signal pos_resync_edge_valid    : std_logic;
     signal neg_resync_edge_valid    : std_logic;
 
+    signal bit_rate_d               : t_bit_rate;
+    signal bit_rate_q               : t_bit_rate;
+
 begin
 
+    -----------------------------------------------------------------------------------------------
+    -- Bit rate register
+    -----------------------------------------------------------------------------------------------
+    bit_rate_d <= BIT_RATE_NOMINAL when (switch_to_nominal = '1') else
+                       BIT_RATE_FD when (switch_to_data = '1') else
+                        bit_rate_q;
+
+    p_bit_rate_and_ssp_reg : process(clk_sys, rst_n)
+    begin
+        if (rst_n = '0') then
+            bit_rate_q <= BIT_RATE_NOMINAL;
+        elsif (rising_edge(clk_sys)) then
+            bit_rate_q <= bit_rate_d;
+        end if;
+    end process;
+    
     -----------------------------------------------------------------------------------------------
     -- Time quanta counter
     -----------------------------------------------------------------------------------------------
@@ -439,6 +460,7 @@ begin
     -------------------------------------------------------------------------------------------
     tq_edge <= tq_edge_i;
     tx_trigger <= tx_trigger_i;
+    bit_rate <= bit_rate_q;
 
     -- We must gate RX trigger in case hard-sync or positive resync occured.
     -- For hard-sync, the edge may arrive anytime, even in sample point, we must reset the bit
