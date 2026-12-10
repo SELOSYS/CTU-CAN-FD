@@ -450,8 +450,9 @@ entity mac_pc_fsm is
         -- Other control signals
         -------------------------------------------------------------------------------------------
         -- Current bit-rate
-        bit_rate_d              : out t_bit_rate;
-        bit_rate_q              : out t_bit_rate;
+        switch_to_nominal       : out std_logic;
+        switch_to_data          : out std_logic;
+        bit_rate                : in  t_bit_rate;
 
         -- Sample point control
         is_secondary_sample     : out std_logic;
@@ -609,12 +610,9 @@ architecture rtl of mac_pc_fsm is
     signal crc_err_i                    : std_logic;
     signal bit_err_arb_i                : std_logic;
 
-    -- Sample control (Bit Rate) signals
-    signal switch_to_data               : std_logic;
-    signal switch_to_nominal            : std_logic;
-
-    signal bit_rate_d_i                 : t_bit_rate;
-    signal bit_rate_q_i                 : t_bit_rate;
+    -- Bit rate control signals
+    signal switch_to_data_i             : std_logic;
+    signal switch_to_nominal_i          : std_logic;
 
     -- Synchronisation control
     signal sync_control_d               : std_logic_vector(1 downto 0);
@@ -1364,7 +1362,8 @@ begin
         ctrl_ctr_one, mr_command_ercrst_q, reinteg_ctr_expired, first_err_delim_q, go_to_stuff_count,
         ack_err_flag, crc_length_i, data_length_bits_c, ctrl_ctr_mem_index, is_bus_off,
         block_txtb_unlock, mr_settings_pex, integ_restart_edge, rx_data_nbs_prev, sync_edge,
-        mr_mode_rom, mr_settings_ilbp, tx_dominant_ack, rec_lbpf_q, rec_ivld_q, allow_flipped_ack)
+        mr_mode_rom, mr_settings_ilbp, tx_dominant_ack, rec_lbpf_q, rec_ivld_q, allow_flipped_ack,
+        bit_rate, mr_ssp_cfg_ssp_src)
     begin
 
         -------------------------------------------------------------------------------------------
@@ -1440,8 +1439,8 @@ begin
         set_receiver_i          <= '0';
         set_idle_i              <= '0';
 
-        switch_to_data          <= '0';
-        switch_to_nominal       <= '0';
+        switch_to_data_i        <= '0';
+        switch_to_nominal_i     <= '0';
 
         -- Transceiver delay measurement
         ssp_reset               <= '0';
@@ -1524,10 +1523,7 @@ begin
             destuff_enable_clear <= '1';
             stuff_enable_clear <= '1';
 
-            if (bit_rate_q_i = BIT_RATE_FD) then
-                -- TODO: This needs to move since bit_rate_d changes in RX trigger,
-                --       and therefore one cycle after RX trigger when err_detected_q
-                --       is active bit_rate_q will already be set to "nominal"!
+            if (bit_rate = BIT_RATE_FD) then
                 br_shifted_i <= '1';
             end if;
 
@@ -1935,7 +1931,7 @@ begin
                 end if;
 
                 if (rx_data_nbs = RECESSIVE and rx_trigger = '1') then
-                    switch_to_data <= '1';
+                    switch_to_data_i <= '1';
                     br_shifted_i <= '1';
                 end if;
 
@@ -2137,8 +2133,8 @@ begin
                         form_err_i <= '1';
                     end if;
 
-                    if (bit_rate_q_i = BIT_RATE_FD) then
-                        switch_to_nominal <= '1';
+                    if (bit_rate = BIT_RATE_FD) then
+                        switch_to_nominal_i <= '1';
                         br_shifted_i <= '1';
                     end if;
                 end if;
@@ -2863,39 +2859,24 @@ begin
     -----------------------------------------------------------------------------------------------
     -- Switching of Bit-rate and SSP
     -----------------------------------------------------------------------------------------------
-    -- We must switch back to nominal by combinatorially detected error since this is active in
-    -- sample point where RX trigger is active!
-    bit_rate_d_i <= BIT_RATE_NOMINAL when (switch_to_nominal = '1' or err_detected_d = '1') else
-                         BIT_RATE_FD when (switch_to_data = '1') else
-                         bit_rate_q_i;
+    switch_to_nominal <= '1' when (switch_to_nominal_i = '1' or err_detected_d = '1') else
+                         '0';
+    switch_to_data <= switch_to_data_i;
 
     p_bit_rate_and_ssp_reg : process(clk_sys, rst_n)
     begin
         if (rst_n = '0') then
-            bit_rate_q_i <= BIT_RATE_NOMINAL;
             is_secondary_sample <= '0';
         elsif (rising_edge(clk_sys)) then
-            bit_rate_q_i <= bit_rate_d_i;
-
-            if (switch_to_data = '1' and is_transmitter = '1' and
+            if (switch_to_data_i = '1' and is_transmitter = '1' and
                 mr_ssp_cfg_ssp_src /= SSP_SRC_NO_SSP and 
                 err_detected_d = '0') then
                 is_secondary_sample <= '1';
-            elsif (switch_to_nominal = '1' or err_detected_d = '1') then
+            elsif (switch_to_nominal_i = '1' or err_detected_d = '1') then
                 is_secondary_sample <= '0';
             end if;
         end if;
     end process;
-
-    -- We provide both "next" and "registered value" to BTL
-    -- The D (next) value is valid for "new" bit rate in the moment of RX trigger when a bit-rate
-    -- is switched. This is used to compute value of TSEG2 for correct bit-rate and preload segment
-    -- counter for correct bit-rate.
-    -- The Q (current) value is used for gating positive resynchronization. If positive resynchronization
-    -- edge occurs exactly when rx_trigger internally in BTL was generated to be 1, the trigger must
-    -- be gated, and resynchronization must take effect instead of ending the TSEG1!
-    bit_rate_d <= bit_rate_d_i;
-    bit_rate_q <= bit_rate_q_i;
 
     -----------------------------------------------------------------------------------------------
     -- Indicates that Active Error or Overload flag is being transmitted! Can't be part of current
@@ -3074,11 +3055,10 @@ begin
         end if;
     end process;
 
-
     -----------------------------------------------------------------------------------------------
     -- Synchronisation type
     -----------------------------------------------------------------------------------------------
-    sync_control_d <= NO_SYNC when (bit_rate_q = BIT_RATE_FD and is_transmitter = '1') else
+    sync_control_d <= NO_SYNC when (bit_rate = BIT_RATE_FD and is_transmitter = '1') else
                     HARD_SYNC when (perform_hsync = '1') else
                       RE_SYNC;
 

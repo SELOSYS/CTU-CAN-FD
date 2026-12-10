@@ -503,8 +503,9 @@ architecture rtl of ctu_can_fd_top is
     signal no_pos_resync                    :   std_logic;
 
     -- Current bit-rate
-    signal bit_rate_d                       :   t_bit_rate;
-    signal bit_rate_q                       :   t_bit_rate;
+    signal switch_to_nominal                :   std_logic;
+    signal switch_to_data                   :   std_logic;
+    signal bit_rate                         :   t_bit_rate;
 
     -- Secondary sampling point enabled
     signal is_secondary_sample              :   std_logic;
@@ -1265,7 +1266,9 @@ begin
         tx_trigger                      => tx_trigger,                              -- IN
         sync_control                    => sync_control,                            -- OUT
         no_pos_resync                   => no_pos_resync,                           -- OUT
-        bit_rate_d                      => bit_rate_d,                              -- OUT
+        switch_to_nominal               => switch_to_nominal,                       -- OUT
+        switch_to_data                  => switch_to_data,                          -- OUT
+        bit_rate                        => bit_rate,                                -- IN
         is_secondary_sample             => is_secondary_sample,                     -- OUT
 
         -- CAN Bus serial data stream
@@ -1314,7 +1317,9 @@ begin
 
         -- Control Interface
         sync_edge                       => sync_edge,                               -- IN
-        bit_rate_d                      => bit_rate_d,                              -- IN
+        switch_to_nominal               => switch_to_nominal,                       -- IN
+        switch_to_data                  => switch_to_data,                            -- IN
+        bit_rate                        => bit_rate,                                -- OUT
         sync_control                    => sync_control,                            -- IN
         no_pos_resync                   => no_pos_resync,                           -- IN
 
