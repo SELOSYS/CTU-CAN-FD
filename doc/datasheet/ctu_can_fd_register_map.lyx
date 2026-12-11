@@ -5534,7 +5534,7 @@ label{SETTINGS
 \end_inset
 \end_layout
 \begin_layout Description
-Type: read-writeOnce
+Type: read-write
 
 \end_layout
 \begin_layout Description
@@ -9244,7 +9244,7 @@ label{INT_STAT
 \end_inset
 \end_layout
 \begin_layout Description
-Type: read-writeOnce
+Type: read-write
 
 \end_layout
 \begin_layout Description
@@ -10006,7 +10006,7 @@ label{INT_ENA_SET
 \end_inset
 \end_layout
 \begin_layout Description
-Type: read-writeOnce
+Type: read-write
 
 \end_layout
 \begin_layout Description
@@ -11464,7 +11464,7 @@ label{INT_MASK_SET
 \end_inset
 \end_layout
 \begin_layout Description
-Type: read-writeOnce
+Type: read-write
 
 \end_layout
 \begin_layout Description

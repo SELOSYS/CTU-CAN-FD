@@ -90,7 +90,8 @@ package tb_reg_map_defs_pkg is
     reg_write_only,
     reg_read_only,
     reg_read_write,
-    reg_read_write_once
+    reg_read_write_once,
+    reg_write_once
   );
 
   type t_memory_reg is record

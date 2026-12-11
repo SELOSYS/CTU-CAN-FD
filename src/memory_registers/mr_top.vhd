@@ -687,19 +687,7 @@ begin
     mr_ctrl_in.version_ver_minor <= G_VERSION_MINOR;
     mr_ctrl_in.version_ver_major <= G_VERSION_MAJOR;
 
-    -- SETTINGS
-    -- All bits of SETTINGS register apart from ENA are regular read/write.
-    -- ENA has immediate set to 1, but turn to 0 only when signalled by MAC.
-    mr_ctrl_in.settings_pchke   <= mr_ctrl_out_i.settings_pchke;
-    mr_ctrl_in.settings_fdrf    <= mr_ctrl_out_i.settings_fdrf;
-    mr_ctrl_in.settings_tbfbo   <= mr_ctrl_out_i.settings_tbfbo;
-    mr_ctrl_in.settings_pex     <= mr_ctrl_out_i.settings_pex;
-    mr_ctrl_in.settings_nisofd  <= mr_ctrl_out_i.settings_nisofd;
-    mr_ctrl_in.settings_ilbp    <= mr_ctrl_out_i.settings_ilbp;
-    mr_ctrl_in.settings_rtrth   <= mr_ctrl_out_i.settings_rtrth;
-    mr_ctrl_in.settings_rtrle   <= mr_ctrl_out_i.settings_rtrle;
-
-    mr_ctrl_in.settings_ena     <= settings_ena_q; 
+    mr_ctrl_in.settings_ena     <= settings_ena_q;
 
     p_settings_ena : process(clk_sys, soft_res_q_n)
     begin
@@ -708,13 +696,13 @@ begin
         elsif (rising_edge(clk_sys)) then
             if (settings_ena_q = '0' and mr_ctrl_out_i.settings_ena = '1') then
                 settings_ena_q <= '1';
-            elsif (settings_ena_q = '1' and mr_ctrl_out_i.settings_ena = '0' and 
+            elsif (settings_ena_q = '1' and mr_ctrl_out_i.settings_ena = '0' and
                    mr_settings_ena_clr_ena = '1') then
                 settings_ena_q <= '0';
             end if;
         end if;
     end process;
-    
+
     mr_settings_ena <= settings_ena_q;
 
     -- STATUS
