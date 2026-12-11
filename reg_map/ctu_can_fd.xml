@@ -24,7 +24,6 @@
 					<ipxact:description>Identifer of CTU CAN FD. Can be used to check if CTU CAN FD is accessible correctly on its base address.</ipxact:description>
 					<ipxact:addressOffset>'h0</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>DEVICE_ID</ipxact:name>
@@ -37,6 +36,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>16</ipxact:bitWidth>
+						<ipxact:volatile>false</ipxact:volatile>
 						<ipxact:access>read-only</ipxact:access>
 						<ipxact:enumeratedValues>
 							<ipxact:enumeratedValue>
@@ -53,7 +53,6 @@
 					<ipxact:displayName>MODE</ipxact:displayName>
 					<ipxact:addressOffset>'h4</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RST</ipxact:name>
@@ -66,7 +65,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>read-writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>FDE</ipxact:name>
@@ -368,8 +367,7 @@
 					<ipxact:description>Allows issuing commands to CTU CAN FD. Writing logic 1 to each bit gives a command to CTU CAN FD. After writing logic 1, logic 0 does not need to be written.</ipxact:description>
 					<ipxact:addressOffset>'hC</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
-					<ipxact:access>write-only</ipxact:access>
+					<ipxact:access>writeOnce</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RRB</ipxact:name>
 						<ipxact:displayName>RRB</ipxact:displayName>
@@ -381,7 +379,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>CDO</ipxact:name>
@@ -394,7 +391,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>ERCRST</ipxact:name>
@@ -407,7 +403,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>RXFCRST</ipxact:name>
@@ -420,7 +415,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXFCRST</ipxact:name>
@@ -433,7 +427,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>CPEXS</ipxact:name>
@@ -446,7 +439,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>RXRPMV</ipxact:name>
@@ -454,7 +446,6 @@
 						<ipxact:description>RX Buffer read pointer move.</ipxact:description>
 						<ipxact:bitOffset>1</ipxact:bitOffset>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>CRXPE</ipxact:name>
@@ -467,7 +458,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>CTXDPE</ipxact:name>
@@ -479,7 +469,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>CTXPE</ipxact:name>
@@ -492,7 +481,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -500,7 +488,6 @@
 					<ipxact:displayName>STATUS</ipxact:displayName>
 					<ipxact:addressOffset>'h8</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RXNE</ipxact:name>
@@ -673,8 +660,7 @@
 					<ipxact:displayName>SETTINGS</ipxact:displayName>
 					<ipxact:addressOffset>'h6</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
-					<ipxact:access>read-writeOnce</ipxact:access>
+					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RTRLE</ipxact:name>
 						<ipxact:displayName>RTRLE</ipxact:displayName>
@@ -750,6 +736,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
+						<ipxact:volatile>true</ipxact:volatile>
 						<ipxact:enumeratedValues>
 							<ipxact:enumeratedValue>
 								<ipxact:name>CTU_CAN_ENABLED</ipxact:name>
@@ -896,7 +883,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXI</ipxact:name>
@@ -909,7 +895,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>EWLI</ipxact:name>
@@ -922,7 +907,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>DOI</ipxact:name>
@@ -935,7 +919,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>FCSI</ipxact:name>
@@ -948,7 +931,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>ALI</ipxact:name>
@@ -961,7 +943,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>BEI</ipxact:name>
@@ -974,7 +955,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>RXFI</ipxact:name>
@@ -987,7 +967,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>BSI</ipxact:name>
@@ -1000,7 +979,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>RBNEI</ipxact:name>
@@ -1013,7 +991,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>OFI</ipxact:name>
@@ -1026,7 +1003,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXBHCI</ipxact:name>
@@ -1039,7 +1015,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -1048,7 +1023,6 @@
 					<ipxact:description>Settings of RX buffer FIFO.</ipxact:description>
 					<ipxact:addressOffset>'h6A</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RTSOP</ipxact:name>
@@ -1083,8 +1057,7 @@
 					<ipxact:description>Interrupt Enable Clear register. Writing logic 1 disables according interrupt. Writing logic 0 has no effect. Reading this register has no effect. Disabled interrupt wil not cause interrupt to be raised by CTU CAN FD even if it is set in Interrupt status register.</ipxact:description>
 					<ipxact:addressOffset>'h18</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
-					<ipxact:access>write-only</ipxact:access>
+					<ipxact:access>writeOnce</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>INT_ENA_CLR</ipxact:name>
 						<ipxact:displayName>INT_ENA_CLR</ipxact:displayName>
@@ -1096,7 +1069,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>12</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -1105,8 +1077,7 @@
 					<ipxact:description>Interrupt Mask clear register. Writing logic 1 un-masks according interrupt. Writing logic 0 has no effect. Reading this register has no effect. If particular interrupt is un-masked, it will be captured in INT_STAT register when internal conditions for this interrupt are met (e.g RX buffer is not empty for RXNEI).</ipxact:description>
 					<ipxact:addressOffset>'h20</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
-					<ipxact:access>write-only</ipxact:access>
+					<ipxact:access>writeOnce</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>INT_MASK_CLR</ipxact:name>
 						<ipxact:displayName>INT_MASK_CLR</ipxact:displayName>
@@ -1140,7 +1111,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>12</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -1162,7 +1132,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>12</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -1171,7 +1140,6 @@
 					<ipxact:description>Bit timing register for data bit rate.</ipxact:description>
 					<ipxact:addressOffset>'h28</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>PH2_FD</ipxact:name>
@@ -1238,7 +1206,6 @@
 					<ipxact:description>Version register. Returns version of CTU CAN FD.</ipxact:description>
 					<ipxact:addressOffset>'h2</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>VER_MINOR</ipxact:name>
@@ -1261,7 +1228,6 @@
 					<ipxact:description>Bit timing register for nominal bit rate.</ipxact:description>
 					<ipxact:addressOffset>'h24</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>PROP</ipxact:name>
@@ -1328,7 +1294,6 @@
 					<ipxact:description>Arbitration lost capture register. Determines position of last arbitration loss within CAN frame.</ipxact:description>
 					<ipxact:addressOffset>'h7E</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ALC_BIT</ipxact:name>
@@ -1399,7 +1364,6 @@
 					<ipxact:description>Error warning limit register. This register shall be modified only when SETTINGS[ENA]=0.</ipxact:description>
 					<ipxact:addressOffset>'h2C</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>EW_LIMIT</ipxact:name>
@@ -1420,7 +1384,6 @@
 					<ipxact:description>Error passive limit register. This register shall be modified only when SETTINGS[ENA]=0.</ipxact:description>
 					<ipxact:addressOffset>'h2D</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ERP_LIMIT</ipxact:name>
@@ -1441,7 +1404,6 @@
 					<ipxact:description>Fault Confinement state of the CTU CAN FD.</ipxact:description>
 					<ipxact:addressOffset>'h2E</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ERP</ipxact:name>
@@ -1486,7 +1448,6 @@
 					<ipxact:isPresent>uuid_09846e1a_b03a_4f0b_99b5_c1981400ea9e</ipxact:isPresent>
 					<ipxact:addressOffset>'h40</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_VAL_A_VAL</ipxact:name>
@@ -1508,7 +1469,6 @@
 					<ipxact:description>Filter status indicates if frame filters are available in CTU CAN FD.</ipxact:description>
 					<ipxact:addressOffset>'h5E</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>SFA</ipxact:name>
@@ -1545,7 +1505,6 @@
 					<ipxact:description>Priority of TXT buffers. Highest priority TXT buffer in &quot;Ready&quot; state is selected for transmission.</ipxact:description>
 					<ipxact:addressOffset>'h78</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TXT1P</ipxact:name>
@@ -1656,7 +1615,6 @@
 					<ipxact:description>Command register for TXT buffers. Command is activated by writing logic 1 to TXC(E|R|A) bit. TXT buffer that receives the command is selected by setting bit TXB[1-8] to logic 1. Command and index can be set by single access, or index can be set in advance. TXC(E|R|A) bits are automatically erased upon the command completion. Reffer to description of TXT buffer for meaning of commands. If TXCE and TXCR are applied simultaneously, only TXCE command is applied. If multiple commands are applied at once, only those which have effect in immediate state of TXT buffer are applied to the buffer.</ipxact:description>
 					<ipxact:addressOffset>'h74</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>write-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TXCE</ipxact:name>
@@ -1669,7 +1627,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXCR</ipxact:name>
@@ -1682,7 +1640,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXCA</ipxact:name>
@@ -1695,7 +1653,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TXB1</ipxact:name>
@@ -1806,7 +1764,6 @@
 					<ipxact:description>Register with current value of CTU CAN FD time base. No shadowing is implemented on TIMESTAMP_LOW/HIGH registers and user has to take care of proper read from both registers, since overflow of TIMESTAMP_LOW might occur between read of TIMESTAMP_LOW and TIMESTAMP_HIGH.</ipxact:description>
 					<ipxact:addressOffset>'h98</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TIMESTAMP_HIGH</ipxact:name>
@@ -1823,7 +1780,6 @@
 					<ipxact:description>Timestamp integration information</ipxact:description>
 					<ipxact:addressOffset>'h7F</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TS_BITS</ipxact:name>
@@ -1839,7 +1795,6 @@
 					<ipxact:description>Register with information about supported features of TXT buffers.</ipxact:description>
 					<ipxact:addressOffset>'h76</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TXT_BUFFER_COUNT</ipxact:name>
@@ -1855,7 +1810,6 @@
 					<ipxact:description>Register with current value of CTU CAN FD time base. No shadowing is implemented on TIMESTAMP_LOW/HIGH registers and user has to take care of proper read from both registers, since overflow of TIMESTAMP_LOW might occur between read of TIMESTAMP_LOW and TIMESTAMP_HIGH.</ipxact:description>
 					<ipxact:addressOffset>'h94</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TIMESTAMP_LOW</ipxact:name>
@@ -1872,7 +1826,6 @@
 					<ipxact:description>Register for fun :)</ipxact:description>
 					<ipxact:addressOffset>'h90</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>YOLO_VAL</ipxact:name>
@@ -1893,7 +1846,6 @@
 					<ipxact:description>Secondary sampling point configuration register. Used by transmitter in data bit rate for calculation of Secondary sampling point.</ipxact:description>
 					<ipxact:addressOffset>'h82</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>SSP_OFFSET</ipxact:name>
@@ -1946,7 +1898,6 @@
 					<ipxact:description>Register for reading state of the controller. This register is only for debugging purposes!</ipxact:description>
 					<ipxact:addressOffset>'h8C</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>STUFF_COUNT</ipxact:name>
@@ -2135,7 +2086,6 @@
 					<ipxact:isPresent>uuid_db903261_61eb_4f15_8155_5b14164c20b0</ipxact:isPresent>
 					<ipxact:addressOffset>'h88</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TX_FR_CTR_VAL</ipxact:name>
@@ -2156,7 +2106,6 @@
 					<ipxact:isPresent>uuid_db903261_61eb_4f15_8155_5b14164c20b0</ipxact:isPresent>
 					<ipxact:addressOffset>'h84</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RX_FR_CTR_VAL</ipxact:name>
@@ -2177,7 +2126,6 @@
 					<ipxact:description>Error code capture register. Determines position within CAN frame where last error was detected.</ipxact:description>
 					<ipxact:addressOffset>'h7C</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ERR_POS</ipxact:name>
@@ -2335,7 +2283,6 @@
 					<ipxact:displayName>TX_STATUS</ipxact:displayName>
 					<ipxact:addressOffset>'h70</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TX2S</ipxact:name>
@@ -2502,7 +2449,6 @@
 					<ipxact:description>Transmitter delay register. When transmitting CAN FD Frame, Transmitter delay is measured. After the measurement (after FDF bit), it can be read out from this register. The value in this register is valid since first transmission of CAN FD frame. After each next measurement the value is updated.</ipxact:description>
 					<ipxact:addressOffset>'h80</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TRV_DELAY_VALUE</ipxact:name>
@@ -2522,7 +2468,6 @@
 					<ipxact:displayName>RX_DATA</ipxact:displayName>
 					<ipxact:addressOffset>'h6C</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RX_DATA</ipxact:name>
@@ -2535,7 +2480,6 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>32</ipxact:bitWidth>
-						<ipxact:readAction>modify</ipxact:readAction>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -2543,7 +2487,6 @@
 					<ipxact:displayName>RX_POINTERS</ipxact:displayName>
 					<ipxact:addressOffset>'h64</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RX_WPP</ipxact:name>
@@ -2575,7 +2518,6 @@
 					<ipxact:displayName>RX_MEM_INFO</ipxact:displayName>
 					<ipxact:addressOffset>'h60</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RX_BUFF_SIZE</ipxact:name>
@@ -2597,7 +2539,6 @@
 					<ipxact:displayName>RX_STATUS</ipxact:displayName>
 					<ipxact:addressOffset>'h68</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RXE</ipxact:name>
@@ -2654,7 +2595,6 @@
 					<ipxact:description>Filter control register. Configures Frame filters to accept only selected frame types. Every bit is active in logic 1.</ipxact:description>
 					<ipxact:addressOffset>'h5C</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>FANB</ipxact:name>
@@ -2855,7 +2795,6 @@
 					<ipxact:isPresent>uuid_41f98f04_041f_4ab6_b60d_c6226cd54eb6</ipxact:isPresent>
 					<ipxact:addressOffset>'h58</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_RAN_HIGH_VAL</ipxact:name>
@@ -2876,7 +2815,6 @@
 					<ipxact:isPresent>uuid_41f98f04_041f_4ab6_b60d_c6226cd54eb6</ipxact:isPresent>
 					<ipxact:addressOffset>'h54</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_RAN_LOW_VAL</ipxact:name>
@@ -2897,7 +2835,6 @@
 					<ipxact:isPresent>uuid_d4ccabd1_3f50_49b0_ae1e_45cf5fdb460e</ipxact:isPresent>
 					<ipxact:addressOffset>'h50</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_VAL_C_VAL</ipxact:name>
@@ -2919,7 +2856,6 @@
 					<ipxact:isPresent>uuid_d4ccabd1_3f50_49b0_ae1e_45cf5fdb460e</ipxact:isPresent>
 					<ipxact:addressOffset>'h4C</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_MASK_C_VAL</ipxact:name>
@@ -2941,7 +2877,6 @@
 					<ipxact:isPresent>uuid_ee0c8305_bed6_412e_8743_8e3657e8b866</ipxact:isPresent>
 					<ipxact:addressOffset>'h48</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_VAL_B_VAL</ipxact:name>
@@ -2963,7 +2898,6 @@
 					<ipxact:isPresent>uuid_ee0c8305_bed6_412e_8743_8e3657e8b866</ipxact:isPresent>
 					<ipxact:addressOffset>'h44</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_MASK_B_VAL</ipxact:name>
@@ -2985,7 +2919,6 @@
 					<ipxact:isPresent>uuid_09846e1a_b03a_4f0b_99b5_c1981400ea9e</ipxact:isPresent>
 					<ipxact:addressOffset>'h3C</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>BIT_MASK_A_VAL</ipxact:name>
@@ -3007,7 +2940,6 @@
 					<ipxact:description>Counter preset register. Error counters can be modified via this register.</ipxact:description>
 					<ipxact:addressOffset>'h38</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>write-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>CTPV</ipxact:name>
@@ -3032,7 +2964,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>PRX</ipxact:name>
@@ -3045,7 +2977,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>ENORM</ipxact:name>
@@ -3058,7 +2990,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>EFD</ipxact:name>
@@ -3071,7 +3003,7 @@
 							</ipxact:reset>
 						</ipxact:resets>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>writeOnce</ipxact:access>
 					</ipxact:field>
 				</ipxact:register>
 				<ipxact:register>
@@ -3079,7 +3011,6 @@
 					<ipxact:displayName>ERR_FD</ipxact:displayName>
 					<ipxact:addressOffset>'h36</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ERR_FD_VAL</ipxact:name>
@@ -3099,7 +3030,6 @@
 					<ipxact:displayName>ERR_NORM</ipxact:displayName>
 					<ipxact:addressOffset>'h34</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>ERR_NORM_VAL</ipxact:name>
@@ -3119,7 +3049,6 @@
 					<ipxact:displayName>TEC</ipxact:displayName>
 					<ipxact:addressOffset>'h32</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TEC_VAL</ipxact:name>
@@ -3139,7 +3068,6 @@
 					<ipxact:displayName>REC</ipxact:displayName>
 					<ipxact:addressOffset>'h30</ipxact:addressOffset>
 					<ipxact:size>16</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>REC_VAL</ipxact:name>
@@ -3161,7 +3089,6 @@
 					<ipxact:description>Current value of Retransmit counter.</ipxact:description>
 					<ipxact:addressOffset>'h7D</ipxact:addressOffset>
 					<ipxact:size>8</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>RETR_CTR_VAL</ipxact:name>
@@ -5039,7 +4966,6 @@
 					<ipxact:description>Testability control register. Contains configuration of test functions.</ipxact:description>
 					<ipxact:addressOffset>'h00</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TWRSTB</ipxact:name>
@@ -5047,7 +4973,7 @@
 						<ipxact:description>Writing 1 executes write acess to a memory/address given by TST_DEST register. 0 does not need to be written, this bit is cleared automatically.</ipxact:description>
 						<ipxact:bitOffset>1</ipxact:bitOffset>
 						<ipxact:bitWidth>1</ipxact:bitWidth>
-						<ipxact:modifiedWriteValue>clear</ipxact:modifiedWriteValue>
+						<ipxact:access>read-writeOnce</ipxact:access>
 					</ipxact:field>
 					<ipxact:field>
 						<ipxact:name>TMAENA</ipxact:name>
@@ -5062,7 +4988,6 @@
 					<ipxact:displayName>TST_DEST</ipxact:displayName>
 					<ipxact:addressOffset>'h4</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TST_ADDR</ipxact:name>
@@ -5136,7 +5061,6 @@
 					<ipxact:displayName>TST_WDATA</ipxact:displayName>
 					<ipxact:addressOffset>'h8</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-write</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TST_WDATA</ipxact:name>
@@ -5151,7 +5075,6 @@
 					<ipxact:displayName>TST_RDATA</ipxact:displayName>
 					<ipxact:addressOffset>'hc</ipxact:addressOffset>
 					<ipxact:size>32</ipxact:size>
-					<ipxact:volatile>true</ipxact:volatile>
 					<ipxact:access>read-only</ipxact:access>
 					<ipxact:field>
 						<ipxact:name>TST_RDATA</ipxact:name>
@@ -6129,5 +6052,8 @@ TXT Buffers.</ipxact:description>
 			<ipxact:regLock lock_signal="lock_1" reg_name="TST_DEST" description="Register can be only written when MODE[TSTM] = 1, otherwise write has no effect."/>
 			<ipxact:regLock lock_signal="lock_1" reg_name="TST_WDATA" description="Register can be only written when MODE[TSTM] = 1, otherwise write has no effect."/>
 		</ipxact:regLocks>
+		<ipxact:accessSignals>
+			<ipxact:accessSignal reg_name="RX_DATA" write="false" read="true"/>
+		</ipxact:accessSignals>
 	</ipxact:vendorExtensions>
 </ipxact:component>

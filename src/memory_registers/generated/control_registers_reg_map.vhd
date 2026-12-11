@@ -2641,21 +2641,9 @@ begin
     );
 
     ----------------------------------------------------------------------------
-    -- RX_DATA access signallization
+    -- RX_DATA read access signalization
     ----------------------------------------------------------------------------
-
-    i_rx_data_access_signaller : read_access_signaller
-    generic map(
-        data_width                      => 32 
-    )
-    port map(
-        clk_sys                         => clk_sys ,-- in
-        rst_n                           => rst_n ,-- in
-        cs                              => reg_sel(27) ,-- in
-        read                            => read ,-- in
-        be                              => be(3 downto 0) ,-- in
-        read_signal                     => control_registers_out_i.rx_data_read -- out
-    );
+    control_registers_out_i.rx_data_read <= reg_sel(27) and read;
 
     ----------------------------------------------------------------------------
     -- TX_COMMAND[TXCE]
@@ -3130,15 +3118,15 @@ begin
         control_registers_in.version_ver_minor &
         control_registers_in.device_id_device_id when "000000",
         '0' & '0' & '0' & '0' &
-        control_registers_in.settings_pchke &
-        control_registers_in.settings_fdrf &
-        control_registers_in.settings_tbfbo &
-        control_registers_in.settings_pex &
-        control_registers_in.settings_nisofd &
+        control_registers_out_i.settings_pchke &
+        control_registers_out_i.settings_fdrf &
+        control_registers_out_i.settings_tbfbo &
+        control_registers_out_i.settings_pex &
+        control_registers_out_i.settings_nisofd &
         control_registers_in.settings_ena &
-        control_registers_in.settings_ilbp &
-        control_registers_in.settings_rtrth &
-        control_registers_in.settings_rtrle &
+        control_registers_out_i.settings_ilbp &
+        control_registers_out_i.settings_rtrth &
+        control_registers_out_i.settings_rtrle &
         '0' & '0' & '0' &
         control_registers_out_i.mode_erfm &
         control_registers_out_i.mode_sam &

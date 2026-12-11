@@ -24,6 +24,9 @@
 - Added configurable synchronicity of external reset.
 - **BREAKING CHANGE**: RTL: `int` port was renamed to `irq` to avoid conflict
   with System Verilog keyword.
+- `read-writeOnce` and `writeOnce` registers now in documentation are correctly
+  show as `read-write` or `write-only`. The `Once` flag is internal and has
+  no impact on user.
 
 ## Version 2.7 - 7.1.2026
 - RTL: Optimized to remove dead-code and unreachable code
