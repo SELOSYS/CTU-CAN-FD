@@ -1930,9 +1930,11 @@ begin
                     tx_dominant <= '1';
                 end if;
 
-                if (rx_data_nbs = RECESSIVE and rx_trigger = '1') then
+                if (rx_data_nbs = RECESSIVE) then
                     switch_to_data_i <= '1';
-                    br_shifted_i <= '1';
+                    if (rx_trigger = '1') then
+                        br_shifted_i <= '1';
+                    end if;
                 end if;
 
             ---------------------------------------------------------------------------------------
@@ -2134,9 +2136,12 @@ begin
                     end if;
 
                     if (bit_rate = BIT_RATE_FD) then
-                        switch_to_nominal_i <= '1';
                         br_shifted_i <= '1';
                     end if;
+                end if;
+
+                if (bit_rate = BIT_RATE_FD) then
+                    switch_to_nominal_i <= '1';
                 end if;
 
             ---------------------------------------------------------------------------------------
@@ -2859,6 +2864,7 @@ begin
     -----------------------------------------------------------------------------------------------
     -- Switching of Bit-rate and SSP
     -----------------------------------------------------------------------------------------------
+    -- TODO: err_detected_d still depends on the RX trigger !!
     switch_to_nominal <= '1' when (switch_to_nominal_i = '1' or err_detected_d = '1') else
                          '0';
     switch_to_data <= switch_to_data_i;
@@ -2869,7 +2875,7 @@ begin
             is_secondary_sample <= '0';
         elsif (rising_edge(clk_sys)) then
             if (switch_to_data_i = '1' and is_transmitter = '1' and
-                mr_ssp_cfg_ssp_src /= SSP_SRC_NO_SSP and 
+                mr_ssp_cfg_ssp_src /= SSP_SRC_NO_SSP and
                 err_detected_d = '0') then
                 is_secondary_sample <= '1';
             elsif (switch_to_nominal_i = '1' or err_detected_d = '1') then

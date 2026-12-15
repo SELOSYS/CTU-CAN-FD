@@ -152,9 +152,73 @@ architecture rtl of btl_datapath is
     signal tq_cnt_q                 : unsigned(G_BRP_WIDTH - 1 downto 0);
     signal tq_cnt_pload             : std_logic;
 
-    constant C_TQ_COUNTER_ZERO      : unsigned(G_BRP_WIDTH - 1 downto 0) := (others => '0');
+    signal tq_edge_d                : std_logic;
+    signal tq_edge_q                : std_logic;
 
-    signal tq_edge_i                : std_logic;
+    -- TSEG1 counter
+
+    -- Should cover largest segment that can be counted in the given bit-rate also with synchronisation!
+    --  Nominal:  SYNC (1) + PROP_NBT (127) + PH1_NBT (63) + SJW_NBT (31) = 222 -> Fits into 8 bits
+    --  Data:     SYNC (1) + PROP_DBT (63)  + PH1_DBT (31) + SJW_DBT (31) = 126 -> Fits into 7 bits
+    constant C_TSEG1_WIDTH          : natural := 8;
+
+    signal tseg1_d                  : std_logic_vector(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_q                  : std_logic_vector(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_ce                 : std_logic;
+
+    signal tseg1_prop               : unsigned(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_ph1                : unsigned(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_len                : unsigned(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_resync_len         : unsigned(C_SJW_WIDTH - 1 downto 0);
+
+    signal tseg1_th_d               : unsigned(C_TSEG1_WIDTH - 1 downto 0);
+    signal tseg1_th_q               : unsigned(C_TSEG1_WIDTH - 1 downto 0);
+
+    signal tseg1_end_req_d          : std_logic;
+    signal tseg1_end_req_q          : std_logic;
+
+    -- TSEG2 counter
+
+    -- TODO: Calculate !
+    constant C_TSEG2_WIDTH          : natural := 8;
+
+    signal tseg2_d                  : std_logic_vector(C_TSEG2_WIDTH - 1 downto 0);
+    signal tseg2_q                  : std_logic_vector(C_TSEG2_WIDTH - 1 downto 0);
+    signal tseg2_len                : std_logic_vector(C_TSEG2_WIDTH - 1 downto 0);
+    signal tseg2_ce                 : std_logic;
+
+    -----------------------------------------------------------------------------------------------
+    -- Other signals
+    -----------------------------------------------------------------------------------------------
+    signal switch_to_nominal_i      : std_logic;
+    signal switch_to_data_i         : std_logic;
+
+    signal h_sync_edge              : std_logic;
+    signal resync_edge              : std_logic;
+    signal h_sync_edge_valid        : std_logic;
+    signal pos_resync_edge_valid    : std_logic;
+    signal neg_resync_edge_valid    : std_logic;
+
+    signal rx_trigger_i             : std_logic;
+    signal rx_trigger_q             : std_logic;
+
+    signal tx_trigger_i             : std_logic;
+    signal tx_trigger_i_q           : std_logic;
+
+
+
+
+
+
+
+
+
+
+
+
+    -----------------------------------------------------------------------------------------------
+    -- State information
+    -----------------------------------------------------------------------------------------------
 
     -- Segment Counter
     -- Should cover largest segment that can be counted in the given bit-rate also with synchronisation!
@@ -184,15 +248,12 @@ architecture rtl of btl_datapath is
     -- Other signals
     -----------------------------------------------------------------------------------------------
 
-    signal tseg1_prop               : unsigned(G_TSEG1_WIDTH - 1 downto 0);
-    signal tseg1_ph1                : unsigned(G_TSEG1_WIDTH - 1 downto 0);
-    signal tseg1_q                : unsigned(G_TSEG1_WIDTH - 1 downto 0);
+
+    signal tseg1_q                  : unsigned(G_TSEG1_WIDTH - 1 downto 0);
     signal tseg2_ph2                : unsigned(G_TSEG2_WIDTH - 1 downto 0);
     signal tseg2_minus_1            : unsigned(G_TSEG2_WIDTH - 1 downto 0);
     signal sjw                      : unsigned(G_SJW_WIDTH - 1 downto 0);
 
-    signal tx_trigger_i             : std_logic;
-    signal rx_trigger_i             : std_logic;
     signal rx_trigger_q             : std_logic;
     signal rx_trigger_set           : std_logic;
 
@@ -210,10 +271,40 @@ architecture rtl of btl_datapath is
 begin
 
     -----------------------------------------------------------------------------------------------
+    -- Time quanta counter
+    -----------------------------------------------------------------------------------------------
+    tq_cnt_d <= (others => '0') when (tq_edge_q = '1') else
+                  tq_ecnt_q + 1;
+
+    tq_cnt_th <= mr_btr_brp when (bit_rate_d = BIT_RATE_NOMINAL) else
+                 mr_btr_fd_brp_fd;
+
+    tq_edge_d <= '1' when (tq_cnt_th = 1) or                -- Always active
+                          (tq_cnt_q = tq_cnt_th - 2) else   -- To reach threshold in next cycle
+                 '0';
+
+    p_tq_counter : process(clk_sys, rst_n)
+    begin
+        if (rst_n = '0') then
+            tq_cnt_q <= (others => '0');
+            tq_edge_q <= '1'; -- TODO: Should not this be 0 ?
+        elsif (rising_edge(clk_sys)) then
+            tq_cnt_q <= tq_cnt_d;
+            tq_edge_q <= tq_edge_d;
+        end if;
+    end process;
+
+    -----------------------------------------------------------------------------------------------
     -- Bit rate register
     -----------------------------------------------------------------------------------------------
-    bit_rate_d <= BIT_RATE_NOMINAL when (switch_to_nominal = '1') else
-                       BIT_RATE_FD when (switch_to_data = '1') else
+    switch_to_nominal_i <= '1' when (switch_to_nominal = '1' and rx_trigger_i = '1') else
+                           '0';
+
+    switch_to_data_i <= '1' when (switch_to_data = '1' and rx_trigger_i = '1') else
+                        '0';
+
+    bit_rate_d <= BIT_RATE_NOMINAL when (switch_to_nominal_i = '1') else
+                       BIT_RATE_FD when (switch_to_data_i = '1') else
                         bit_rate_q;
 
     p_bit_rate_and_ssp_reg : process(clk_sys, rst_n)
@@ -224,148 +315,6 @@ begin
             bit_rate_q <= bit_rate_d;
         end if;
     end process;
-    
-    -----------------------------------------------------------------------------------------------
-    -- Time quanta counter
-    -----------------------------------------------------------------------------------------------
-    tq_cnt_pload <= '1' when (tq_edge_i = '1') else
-                    '0';
-
-    tq_cnt_nxt <=
-              unsigned(mr_btr_brp) when (tq_cnt_pload = '1' and bit_rate_d = BIT_RATE_NOMINAL) else
-        unsigned(mr_btr_fd_brp_fd) when (tq_cnt_pload = '1' and bit_rate_d = BIT_RATE_FD) else
-                         tq_cnt_q;
-
-    -- This could be move and merged with tq_cnt_nxt if we BRP was from zero!
-    tq_cnt_d <= tq_cnt_nxt - 1;
-
-    p_tq_counter : process(clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            tq_cnt_q <= (others => '0');
-            tq_edge_i <= '1';
-        elsif (rising_edge(clk_sys)) then
-            tq_cnt_q <= tq_cnt_d;
-            if (tq_cnt_d = C_TQ_COUNTER_ZERO) then
-                tq_edge_i <= '1';
-            else
-                tq_edge_i <= '0';
-            end if;
-        end if;
-    end process;
-
-    -----------------------------------------------------------------------------------------------
-    -- Segment counter
-    -----------------------------------------------------------------------------------------------
-    -- TODO: This logic could be written better with less additions and subtractions!
-    segm_cnt_tseg1 <=                  tseg1_q - 1 when (h_sync_edge_valid = '1' or
-                                                           preload_shorter_tseg1 = '1') else
-                      segm_cnt_q + phase_err_sat - 1 when (tq_edge = '1' and
-                                                           pos_resync_edge_valid = '1') else
-                      tseg1_q;
-
-    segm_cnt_tseg2 <= segm_cnt_q - phase_err_sat - 1 when (neg_resync_edge_valid = '1') else
-                      resize(tseg2_minus_1, C_BT_WIDTH);
-
-    segm_cnt_d <= segm_cnt_tseg1 when (tx_trigger_i = '1' or pos_resync_edge_valid = '1' or
-                                       h_sync_edge_valid = '1' or immediate_tseg2_end = '1') else
-                  segm_cnt_tseg2 when (rx_trigger_i = '1' or neg_resync_edge_valid = '1') else
-                  segm_cnt_q - 1;
-
-    p_segm_cnt : process(clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            segm_cnt_q <= (others => '0');
-        elsif (rising_edge(clk_sys)) then
-            if (tq_edge_i = '1') then
-                segm_cnt_q <= segm_cnt_d;
-            end if;
-        end if;
-    end process;
-
-    -----------------------------------------------------------------------------------------------
-    -- Phase error counting
-    -----------------------------------------------------------------------------------------------
-    phase_err_d <= to_unsigned(1, C_BT_WIDTH) when (h_sync_edge_valid = '1' or
-                                                    preload_shorter_tseg1 = '1') else
-                   to_unsigned(0, C_BT_WIDTH) when (tx_trigger = '1') else
-                resize(tseg2_ph2, C_BT_WIDTH) when (rx_trigger = '1') else
-                              phase_err_q - 1 when (is_tseg2 = '1') else
-                              phase_err_q + 1;
-
-    p_phase_err_reg : process(clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            phase_err_q <= (others => '0');
-        elsif (rising_edge(clk_sys)) then
-            if (tq_edge_i = '1') then
-                phase_err_q <= phase_err_d;
-            end if;
-        end if;
-    end process;
-
-    -- SJW needs to be based on "old" bit-rate since it does not affect TSEG2 length in the
-    -- moment of bit-rate shift! Contrarily, if late edge arrives exactly at the end of TSEG1,
-    -- (when RX trigger should be normally active), positive resynchronization occurs. At that
-    -- time we gate RX trigger if SJW > 0 (since we prolong TSEG1). Such SJW choice must use
-    -- the "old" bit-rate, not the "new to be switched to"!
-    -- To improve timing, we mux it based of bit_rate_d, and register.
-
-    p_sjw_reg : process(clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            sjw <= (others => '0');
-        elsif (rising_edge(clk_sys)) then
-            if (bit_rate_d = BIT_RATE_NOMINAL) then
-                sjw <= unsigned(mr_btr_sjw);
-            else
-                sjw <= unsigned(mr_btr_fd_sjw_fd);
-            end if;
-        end if;
-    end process;
-
-    sjw_mt_zero <= '1' when (sjw > 0) else
-                   '0';
-
-    phase_err_lt_sjw <= '1' when (phase_err_q <= sjw) else
-                        '0';
-
-    phase_err_mt_sjw_by_one <= '1' when (phase_err_q = sjw + 1) else
-                               '0';
-
-    phase_err_sat <= phase_err_q when (phase_err_lt_sjw = '1') else
-                     resize(sjw, C_BT_WIDTH);
-
-    -------------------------------------------------------------------------------------------
-    -- Time segments length computations
-    -- TSEG1 can be registered since in CAN 2.0 or CAN FD bit-rate is always
-    -- switched in sample point. Thus at the time when TSEG1 value is needed for preload, the 
-    -- registered value must have updated.
-    -- TSEG2 must be muxed based on "new" value (active at sample point) since at the moment
-    -- of BRS, segm_cnt must be preloaded to length in "new" bit-rate.
-    -------------------------------------------------------------------------------------------
-    tseg1_prop <=
-        resize(unsigned(mr_btr_prop), G_TSEG1_WIDTH) when (bit_rate_d = BIT_RATE_NOMINAL) else
-        resize(unsigned(mr_btr_fd_prop_fd), G_TSEG1_WIDTH);
-
-    tseg1_ph1 <=
-        resize(unsigned(mr_btr_ph1), G_TSEG1_WIDTH) when (bit_rate_d = BIT_RATE_NOMINAL) else
-        resize(unsigned(mr_btr_fd_ph1_fd), G_TSEG1_WIDTH);
-
-    p_tseg1_reg : process (clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            tseg1_q <= (others => '0');
-        elsif (rising_edge(clk_sys)) then
-            tseg1_q <= tseg1_prop + tseg1_ph1;
-        end if;
-    end process;
-
-    tseg2_ph2 <= resize(unsigned(mr_btr_ph2), G_TSEG2_WIDTH) when (bit_rate_d = BIT_RATE_NOMINAL) else
-                 resize(unsigned(mr_btr_fd_ph2_fd), G_TSEG2_WIDTH);
-
-    -- The subtract could be removed if PH2 from zero!
-    tseg2_minus_1 <= resize(unsigned(tseg2_ph2) - 1, G_TSEG2_WIDTH);
 
     -----------------------------------------------------------------------------------------------
     -- Synchronization logic
@@ -404,14 +353,6 @@ begin
                          '1' when (h_sync_edge = '1') else
                          '0';
 
-    immediate_tseg2_end <= '1' when (is_tseg2 = '1' and resync_edge = '1' and
-                                     (phase_err_lt_sjw = '1' or phase_err_mt_sjw_by_one = '1')) else
-                           '0';
-
-    preload_shorter_tseg1 <= '1' when (is_tseg2 = '1' and resync_edge = '1' and
-                                       phase_err_lt_sjw = '1') else
-                             '0';
-
     pos_resync_edge_valid <= '0' when (no_pos_resync = '1' or sync_flag_q = '1') else
                              '1' when (is_tseg1 = '1' and resync_edge = '1') else
                              '0';
@@ -419,6 +360,149 @@ begin
     neg_resync_edge_valid <= '0' when (sync_flag_q = '1') else
                              '1' when (is_tseg2 = '1' and resync_edge = '1') else
                              '0';
+
+    -----------------------------------------------------------------------------------------------
+    -- Default lengths of TSEG1, TSEG2 and SJW for different bit-rates!
+    -----------------------------------------------------------------------------------------------
+    tseg1_prop <=
+        resize(unsigned(mr_btr_prop), C_TSEG1_WIDTH) when (bit_rate_q = BIT_RATE_NOMINAL) else
+        resize(unsigned(mr_btr_fd_prop_fd), C_TSEG1_WIDTH);
+
+    tseg1_ph1 <=
+        resize(unsigned(mr_btr_ph1), G_TSEG1_WIDTH) when (bit_rate_q = BIT_RATE_NOMINAL) else
+        resize(unsigned(mr_btr_fd_ph1_fd), G_TSEG1_WIDTH);
+
+    tseg1_len <= tseg1_prop + tseg1_ph1;
+
+    tseg2_len <=
+        resize(unsigned(mr_btr_ph2), C_TSEG2_WIDTH) when (bit_rate_q = BIT_RATE_NOMINAL) else
+        resize(unsigned(mr_btr_fd_ph2_fd), C_TSEG2_WIDTH);
+
+    sjw <= resize(unsigned(mr_btr_sjw), C_SJW_WIDTH) when (bit_rate_q = BIT_RATE_NOMINAL) else
+           resize(unsigned(mr_btr_fd_sjw_fd), C_SJW_WIDTH);
+
+    sjw_mt_zero <= '1' when (sjw > 0) else
+                   '0';
+
+    -----------------------------------------------------------------------------------------------
+    -- TSEG1 Segment counter and threshold register
+    -----------------------------------------------------------------------------------------------
+    tseg1_d <= (others => '0') when (tx_trigger_i = '1') else
+                  tseg1_q + 1;
+
+    tseg1_ce <= '1' when (tq_edge_q = '1' and (is_tseg1 = '1' or tx_trigger_i = '1')) else
+                '0';
+
+    -- In TSEG1, the phase error is value of TSEG1 counter.
+    tseg1_resync_len <= tseg1_q when (tseg1_q < sjw) else
+                        sjw;
+
+    tseg1_th_d <=              tseg1_len - 1 when (tx_trigger_i_q = '1' and
+                                                   shorten_tseg1_by_1_flag = '1') else
+                                   tseg1_len when (tx_trigger_i_q = '1') else
+               tseg1_th_q + tseg1_resync_len when (pos_resync_edge_valid = '1') else
+                          tseg1_th_q;
+
+    tseg1_th_ce <= '1' when (tx_trigger_i_q = '1' or pos_resync_edge_valid = '1') else
+                   '0';
+
+    -- TODO: Here we need to take into account case when follow-up TSEG1 will be only
+    --       1 TQ (with large prescaler)! We don't know it yet because the bit-rate
+    --       may shift to XL bit-rate, and we derive TSEG1 length from bit_rate_q!
+    tseg1_end_req_d <= '1' when (is_tseg1 = '1' and tseg1_q = tseg1_th_q - 1 and
+                                 pos_resync_ege_valid = '0') else
+                       '0';
+
+    p_tseg1_reg : process(clk_sys, rst_n)
+    begin
+        if (rst_n = '0') then
+            tseg1_q <= (others => '0');
+            tseg1_th_q <= (others => '0');
+            tseg1_end_req_q <= '0';
+        elsif (rising_edge(clk_sys)) then
+            if (tseg1_ce = '1') then
+                tseg1_q <= tseg1_d;
+            end if;
+            if (tseg1_th_ce = '1') then
+                tseg1_th_q <= tseg1_th_d;
+            end if;
+            if (tq_edge_q = '1') then
+                tseg1_end_req_q <= tseg1_end_req_d;
+            end if;
+        end if;
+    end process;
+
+    -----------------------------------------------------------------------------------------------
+    -- TSEG2 Segment counter
+    -----------------------------------------------------------------------------------------------
+    tseg2_d <= (others => '0') when (rx_trigger_i = '1') else
+                  tseg2_q + 1;
+
+    tseg2_ce <= '1' when (rx_trigger_i = '1' or (is_tseg2 = '1' and tq_edge_q = '1')) else
+                '0';
+
+    tseg2_phase_err <= tseg2_len - tseg2_q;
+
+    tseg2_phase_err_lt_sjw <= '1' when (tseg2_phase_err < sjw) else
+                              '0';
+
+    tseg2_phase_err_sjw_plus_1 <= '1' when (tseg2_phase_err = sjw + 1) else
+                                  '0';
+
+    immediate_tseg2_end <= '1' when ((tseg2_phase_err_lt_sjw = '1' or tseg2_phase_err_sjw_plus_1 = '1')
+                                      and (neg_resync_edge_valid = '1'))
+                               else
+                           '0';
+
+    tseg2_resync_len_d <= (others => '0') when (rx_trigger_i = '0') else
+                          tseg2_phase_err when (tseg2_phase_err_lt_sjw = '1') else
+                                      sjw;
+
+    tseg2_resync_len_ce <= '1' when (rx_trigger_i = '1' or neg_resync_edge_valid = '1') else
+                           '0';
+
+    p_tseg2_regs : process(clk_sys, rst_n)
+    begin
+        if (rst_n = '0') then
+            tseg2_q <= (others => '0');
+            tseg2_resync_len_q <= (others => '0');
+        elsif (rising_edge(clk_sys)) then
+            if (tseg2_ce = '1') then
+                tseg2_q <= tseg2_d;
+            end if;
+            if (tseg2_resync_len_ce = '1') then
+                tseg2_resync_len_q <= tseg2_resync_len_d;
+            end if;
+        end if;
+    end process;
+
+    tseg2_th_d <= tseg2_len when (rx_trigger_i_q = '1') else
+
+
+
+    -----------------------------------------------------------------------------------------------
+    -- Trigger generation
+    -----------------------------------------------------------------------------------------------
+    rx_trigger_i <= '0' when (h_sync_edge_valid = '1' or
+                             (pos_resync_edge_valid = '1' and sjw_mt_zero = '1')) else
+                    '1' when (tseg1_end_req_q = '1' and tq_edge = '1') else
+                    '0';
+
+    p_trigger_regs : process(clk_sys, rst_n)
+    begin
+        if (rst_n = '0') then
+            rx_trigger_i_q <= '0';
+            tx_trigger_i_q <= '0';
+        elsif (rising_edge(clk_sys)) then
+            rx_trigger_i_q <= rx_trigger_i;
+            tx_trigger_i_q <= tx_trigger_i;
+        end if;
+    end process;
+
+
+
+
+
 
     -------------------------------------------------------------------------------------------
     -- TX / RX trigger generation
@@ -435,30 +519,15 @@ begin
     -- To be set when:
     --  1. TSEG1 and we are about to enter last Time Quanta of TSEG2
     --  2. TSEG2 and follow-up time quanta will be only 1!
-    rx_trigger_set <= '1' when (is_tseg1 = '1' and segm_cnt_d = 0 and tq_edge_i = '1' and
+    rx_trigger_set <= '1' when (is_tseg1 = '1' and segm_cnt_d = 0 and tq_edge_q = '1' and
                                 rx_trigger_q = '0') else
                       '1' when (is_tseg2 = '1' and tseg1_q = x"00" and tx_trigger_i = '1') else
                       '0';
 
-    -- RX Trigger can be registered since it only occurs after planned segment length counted
-    -- to zero! Also has heavy combo fanout in PC FSM!
-    p_rx_trigger : process (clk_sys, rst_n)
-    begin
-        if (rst_n = '0') then
-            rx_trigger_q <= '0';
-        elsif (rising_edge(clk_sys)) then
-            if (rx_trigger_set = '1') then
-                rx_trigger_q <= '1';
-            elsif (tq_edge_i= '1') then
-                rx_trigger_q <= '0';
-            end if;
-        end if;
-    end process;
-
     -------------------------------------------------------------------------------------------
     -- Internal signals to output propagation
     -------------------------------------------------------------------------------------------
-    tq_edge <= tq_edge_i;
+    tq_edge <= tq_edge_q;
     tx_trigger <= tx_trigger_i;
     bit_rate <= bit_rate_q;
 
