@@ -202,8 +202,6 @@ begin
         can_tx                  => can_tx,
         can_rx                  => can_rx,
 
-        test_probe              => open,
-
         -- Timestamp for time based transmission / reception
         timestamp               => timestamp
     );

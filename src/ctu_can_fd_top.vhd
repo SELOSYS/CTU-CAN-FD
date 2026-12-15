@@ -144,67 +144,73 @@ entity ctu_can_fd_top is
         -- Clock and Asynchronous reset
         -----------------------------------------------------------------------
         -- System clock
-        clk_sys     : in std_logic;
+        clk_sys             : in std_logic;
 
         -- Asynchronous reset
-        rst_n       : in std_logic;
+        rst_n               : in std_logic;
 
         -- Synchronized reset
-        rst_n_out   : out std_logic;
+        rst_n_out           : out std_logic;
 
         -----------------------------------------------------------------------
         -- DFT support
         -----------------------------------------------------------------------
-        scan_mode   : in std_logic;
+        scan_mode           : in std_logic;
 
         -----------------------------------------------------------------------
         -- Memory interface
         -----------------------------------------------------------------------
         -- Input data
-        data_in     : in  std_logic_vector(31 downto 0);
+        data_in             : in  std_logic_vector(31 downto 0);
 
         -- Output data
-        data_out    : out std_logic_vector(31 downto 0);
+        data_out            : out std_logic_vector(31 downto 0);
 
         -- Address
-        adress      : in  std_logic_vector(15 downto 0);
+        adress              : in  std_logic_vector(15 downto 0);
 
         -- Chip select
-        scs         : in  std_logic;
+        scs                 : in  std_logic;
 
         -- Read indication
-        srd         : in  std_logic;
+        srd                 : in  std_logic;
 
         -- Write indication
-        swr         : in  std_logic;
+        swr                 : in  std_logic;
 
         -- Byte enable
-        sbe         : in  std_logic_vector(3 downto 0);
+        sbe                 : in  std_logic_vector(3 downto 0);
 
         -----------------------------------------------------------------------
         -- Interrupt Interface
         -----------------------------------------------------------------------
         -- Interrupt output
-        irq         : out std_logic;
+        irq                 : out std_logic;
 
         -----------------------------------------------------------------------
         -- CAN Bus Interface
         -----------------------------------------------------------------------
         -- TX signal to CAN bus
-        can_tx      : out std_logic;
+        can_tx              : out std_logic;
 
         -- RX signal from CAN bus
-        can_rx      : in  std_logic;
+        can_rx              : in  std_logic;
 
         -----------------------------------------------------------------------
         -- Debug signals for testbench
         -----------------------------------------------------------------------
-        test_probe  : out t_ctu_can_fd_test_probe;
+-- pragma synthesis off
+-- pragma translate off
+        tp_rx_trigger_nbs  : out std_logic;
+        tp_rx_trigger_wbs  : out std_logic;
+        tp_tx_trigger      : out std_logic;
+-- pragma translate on
+-- pragma synthesis on
 
         -----------------------------------------------------------------------
         -- Timestamp for time based transmission / reception
         -----------------------------------------------------------------------
-        timestamp    : in std_logic_vector(63 downto 0)
+        timestamp           : in std_logic_vector(63 downto 0)
     );
 end entity ctu_can_fd_top;
 
@@ -614,10 +620,17 @@ architecture rtl of ctu_can_fd_top is
 
 begin
 
+    -----------------------------------------------------------------------------------------------
     -- Test probe for observation
-    test_probe.rx_trigger_nbs <= pc_rx_trigger;
-    test_probe.rx_trigger_wbs <= rx_triggers(0);
-    test_probe.tx_trigger <= tx_trigger;
+    -----------------------------------------------------------------------------------------------
+
+-- pragma synthesis off
+-- pragma translate off
+    tp_rx_trigger_nbs  <= pc_rx_trigger;
+    tp_rx_trigger_wbs  <= rx_triggers(0);
+    tp_tx_trigger      <= tx_trigger;
+-- pragma translate on
+-- pragma synthesis on
 
     -----------------------------------------------------------------------------------------------
     -- Reset synchroniser
@@ -631,7 +644,7 @@ begin
             clk             => clk_sys,
             arst            => rst_n,
             scan_mode       => scan_mode,
-            
+
             rst             => rst_n_sync
         );
         rst_n_out <= rst_n_sync;

@@ -496,7 +496,7 @@ literal "true"
 \noindent
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="27" columns="4">
+<lyxtabular version="3" rows="28" columns="4">
 <features tabularvalignment="middle">
 <column alignment="center" valignment="top" width="1.5cm">
 <column alignment="center" valignment="top" width="3cm">
@@ -1566,7 +1566,7 @@ G_RST_SYNC
 </cell>
 </row>
 <row>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" color="default" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -1575,7 +1575,7 @@ G_RST_SYNC
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" color="default" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -1584,7 +1584,7 @@ G_RST_SYNC
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" color="default" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -1593,7 +1593,7 @@ G_RST_SYNC
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" color="default" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" rightline="true" color="default" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -1610,6 +1610,56 @@ irq
 \series default
 \shape default
 .
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.27
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+15-12-2026
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Split 
+\series bold
+\shape italic
+test_probe
+\series default
+\shape default
+ to 3 separate
+\series bold
+\shape italic
+ tp_*
+\series default
+\shape default
+ prefixed signals.
 \end_layout
 
 \end_inset
@@ -6105,13 +6155,12 @@ Test probe
 CTU CAN FD contains 
 \series bold
 \shape italic
-test_probe
+tp_*
 \series default
 \shape default
- record output.
- This signal is used by CTU CAN FD test-bench to peek inside the design of CTU CAN FD.
- When integrating CTU CAN FD,
- this output can remain un-connected.
+ prefixed outputs.
+ These signals are used by CTU CAN FD test-bench to peek inside the design of CTU CAN FD.
+ BY default these signals are removed for synthesis by a pragma.
  Reffer to 
 \begin_inset CommandInset citation
 LatexCommand cite
@@ -6120,7 +6169,13 @@ literal "false"
 
 \end_inset
 
- for description of how to connect test-probe if integrating CTU CAN FD VIP.
+ for description of how to connect 
+\series bold
+\shape italic
+tp_*
+\series default
+\shape default
+ signals if integrating CTU CAN FD VIP.
  This signal has no effect on design functionality,
  and it can remain unconnected in design to which CTU CAN FD is integrated.
 \end_layout

@@ -27,6 +27,8 @@
 - `read-writeOnce` and `writeOnce` registers now in documentation are correctly
   show as `read-write` or `write-only`. The `Once` flag is internal and has
   no impact on user.
+- **BREAKING CHANGE**: RTL `test_probe` signal was split into three separate
+  signals prefixed with `tp_*`.
 
 ## Version 2.7 - 7.1.2026
 - RTL: Optimized to remove dead-code and unreachable code
