@@ -4,3 +4,6 @@
 [submodule "test/main_tb/iso-16845-compliance-tests"]
 	path = test/main_tb/iso-16845-compliance-tests
 	url = https://github.com/SELOSYS/iso-16845-compliance-tests.git
+[submodule "test/main_tb/ctu-can-verif-agents"]
+	path = test/main_tb/ctu-can-verif-agents
+	url = https://github.com/SELOSYS/ctu-can-verif-agents.git
