@@ -89,7 +89,7 @@
 -- @Test sequence:
 --  @1. Unmask and enable DO Interrupt, disable and mask all other interrupts on
 --      DUT.
---  @2. Read RX Buffer size of DUT and send number of RTR frames by Test node 
+--  @2. Read RX Buffer size of DUT and send number of RTR frames by Test node
 --      which will just fill RX Buffer of Node (no overrun yet). Check DO
 --      Interrupt is not set and INT pin is low after each frame.
 --  @3. Send one more frame which should cause Data overrun by Test node.
@@ -115,12 +115,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_do_ftest is
     procedure int_do_ftest_exec(
@@ -144,7 +143,7 @@ package body int_do_ftest is
     begin
 
         -----------------------------------------------------------------------
-        -- @1. Unmask and enable DO Interrupt, disable and mask all other 
+        -- @1. Unmask and enable DO Interrupt, disable and mask all other
         --     interrupts on DUT.
         -----------------------------------------------------------------------
         info_m("Step 1: Setting DO Interrupt");
@@ -155,14 +154,14 @@ package body int_do_ftest is
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
 
         -----------------------------------------------------------------------
-        -- @2. Read RX Buffer size of DUT and send number of RTR frames by 
+        -- @2. Read RX Buffer size of DUT and send number of RTR frames by
         --     Test node which will just fill RX Buffer of DUT.
         -----------------------------------------------------------------------
         info_m("Step 2: Filling RX Buffer FIFO");
 
         ctu_get_rx_buf_state(buf_info, DUT_NODE, chn);
         info_m("Buffer size: " & Integer'image(buf_info.rx_buff_size));
-        
+
         -- Send RTR frames till we fill the buffer
         generate_can_frame(can_frame);
         can_frame.rtr := RTR_FRAME;
@@ -174,21 +173,21 @@ package body int_do_ftest is
             ctu_get_int_status(int_stat, DUT_NODE, chn);
             check_false_m(int_stat.data_overrun_int,
                 "DO Interrupt not set when filling FIFO!");
-            interrupt_agent_check_not_asserted(chn);
+            check_irq('0', chn);
         end loop;
-        
+
         -----------------------------------------------------------------------
         -- @3. Send one more frame which should cause Data overrun by Test node.
         --     Check that DO Interrupt is set. Check that INT pin is high.
         -----------------------------------------------------------------------
-        info_m("Step 3: Overruning RX Buffer FIFO");   
-        
+        info_m("Step 3: Overruning RX Buffer FIFO");
+
         ctu_send_frame(can_frame, 1, TEST_NODE, chn, frame_sent);
         ctu_wait_frame_sent(TEST_NODE, chn);
-        
+
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.data_overrun_int, "DO Interrupt set after filling FIFO!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @4. Disable DO Interrupt and check INT pin goes low. Enable DO
@@ -199,15 +198,15 @@ package body int_do_ftest is
         int_ena.data_overrun_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_not_asserted(chn);
-        
+        check_irq('0', chn);
+
         int_ena.data_overrun_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
-        -- @5. Clear DO Interrupt and check it is still set (Data Overrun flag 
+        -- @5. Clear DO Interrupt and check it is still set (Data Overrun flag
         --     is still set).
         -----------------------------------------------------------------------
         info_m("Step 5: Clear DO Interrupt - DOR Flag Set.");
@@ -219,8 +218,8 @@ package body int_do_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
 
         check_m(int_stat.data_overrun_int, "DO Interrupt still set after clear!");
-        interrupt_agent_check_asserted(chn);  
-        
+        check_irq('1', chn);
+
         -----------------------------------------------------------------------
         -- @6. Clear Data overrun flag, clear DO Interrupt. Check DO Interrupt
         --     is cleared. Check INT pin goes low.
@@ -236,39 +235,39 @@ package body int_do_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
 
         check_false_m(int_stat.data_overrun_int, "DO Interrupt cleared!");
-        interrupt_agent_check_not_asserted(chn);     
-        
+        check_irq('0', chn);
+
         -----------------------------------------------------------------------
-        -- @7. Mask DO Interrupt. Send one frame by Test node. Check that DO 
-        --     Interrupt is not set. Check that INT pin is low. Check that 
+        -- @7. Mask DO Interrupt. Send one frame by Test node. Check that DO
+        --     Interrupt is not set. Check that INT pin is low. Check that
         --     Data overrun flag (DOR) is set (overrun really occurred).
         -----------------------------------------------------------------------
         info_m("Step 7: DO Interrupt not set when masked!");
 
         int_mask.data_overrun_int := true;
         ctu_set_int_mask(int_mask, DUT_NODE, chn);
-        
+
         ctu_send_frame(can_frame, 1, TEST_NODE, chn, frame_sent);
         ctu_wait_frame_sent(TEST_NODE, chn);
-        
+
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.data_overrun_int, "DO Interrupt not set when masked!");
-        interrupt_agent_check_not_asserted(chn);
-        
+        check_irq('0', chn);
+
         ctu_get_status(status, DUT_NODE, chn);
         check_m(status.data_overrun, "DOR flag not set!");
-        
+
         -- Clear DOR flag again.
         command.clear_data_overrun := true;
         ctu_give_cmd(command, DUT_NODE, chn);
         command.clear_data_overrun := false;
-        
+
         -----------------------------------------------------------------------
-        -- @8. Disable DO Interrupt and check it was disabled. Enable DO 
+        -- @8. Disable DO Interrupt and check it was disabled. Enable DO
         --     Interrupt and check it was enabled.
         -----------------------------------------------------------------------
         info_m("Step 8: Check DO Interrupt enable works OK!");
-        
+
         int_ena.data_overrun_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         int_ena.data_overrun_int := true;
@@ -283,7 +282,7 @@ package body int_do_ftest is
         check_m(int_ena.data_overrun_int, "DO Interrupt disabled!");
 
         -----------------------------------------------------------------------
-        -- @9. Mask DO Interrupt and check it was masked. Un-mask DO Interrupt 
+        -- @9. Mask DO Interrupt and check it was masked. Un-mask DO Interrupt
         --     and check it was un-masked.
         -----------------------------------------------------------------------
         info_m("Step 9: Check DO Interrupt mask works OK!");

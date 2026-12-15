@@ -2,8 +2,7 @@
 --
 -- CTU CAN FD IP Core
 -- Copyright (C) 2021-2023 Ondrej Ille
--- Copyright (C) 2023-2026 Logic Design Services Ltd.
--- Copyright (C) 2026-     SELOSYS Ltd.
+-- Copyright (C) 2023-     Logic Design Services Ltd.s
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
 -- of this VHDL component and associated documentation files (the "Component"),
@@ -68,30 +67,62 @@
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
--- Purpose:
---   Declaration of context with agents of CTU CAN FD TB.
+-- Package:
+--  Testbench top level package
 --
---  Context definitions are used for tests only since free version of Quartus
---  does not support context clause for synthesis.
---------------------------------------------------------------------------------
--- Revision History:
---    12.03.2021    Created file
+-- Purpose:
+--  Contains common testbench and VIP level constants.
 --------------------------------------------------------------------------------
 
-context tb_agents_context is
+library ieee;
+use ieee.std_logic_1164.all;
 
-    Library ctu_can_fd_tb;
-    use ctu_can_fd_tb.can_agent_pkg.all;
-    use ctu_can_fd_tb.clk_gen_agent_pkg.all;
-    use ctu_can_fd_tb.interrupt_agent_pkg.all;
-    use ctu_can_fd_tb.mem_bus_agent_pkg.all;
-    use ctu_can_fd_tb.reset_agent_pkg.all;
-    use ctu_can_fd_tb.timestamp_agent_pkg.all;
-    use ctu_can_fd_tb.feature_test_agent_pkg.all;
-    use ctu_can_fd_tb.feature_test_list_pkg.all;
-    use ctu_can_fd_tb.test_controller_agent_pkg.all;
-    use ctu_can_fd_tb.test_probe_agent_pkg.all;
-    use ctu_can_fd_tb.reference_test_agent_pkg.all;
-    use ctu_can_fd_tb.func_cov_agent_pkg.all;
+library ctu_can_fd_tb;
+use ctu_can_fd_tb.tb_force_pkg.all;
 
-end context;
+package tb_top_pkg is
+
+    -----------------------------------------------------------------------------------------------
+    -- Addressing of agents
+    -----------------------------------------------------------------------------------------------
+
+    -- TODO: Add adressing for all agents!
+    constant C_COM_ID_TEST_CONTROLLER_AGENT             : natural := 0;
+
+    constant C_COM_ID_RESET_AGENT                       : natural := 10;
+
+    constant C_COM_ID_CLK_AGENT                         : natural := 20;
+
+    constant C_COM_ID_TIMESTAMP_AGENT                   : natural := 40;
+
+    constant C_COM_ID_SCAN_MODE_DIO_AGENT               : natural := 50;
+    constant C_COM_ID_IRQ_DIO_AGENT                     : natural := 51;
+    constant C_COM_ID_DUT_NODE_RX_TRIG_NBS_DIO_AGENT    : natural := 52;
+    constant C_COM_ID_DUT_NODE_RX_TRIG_WBS_DIO_AGENT    : natural := 53;
+    constant C_COM_ID_DUT_NODE_TX_TRIG_DIO_AGENT        : natural := 54;
+
+    constant C_COM_ID_TEST_NODE_RX_TRIG_NBS_DIO_AGENT   : natural := 55;
+    constant C_COM_ID_TEST_NODE_RX_TRIG_WBS_DIO_AGENT   : natural := 56;
+    constant C_COM_ID_TEST_NODE_TX_TRIG_DIO_AGENT       : natural := 57;
+
+    constant C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT     : natural := 60;
+    constant C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT    : natural := 61;
+
+    constant C_COM_ID_FEATURE_TEST_AGENT                : natural := 80;
+
+    constant C_COM_ID_CAN_AGENT                         : natural := 90;
+
+    constant C_MEM_BUS_MASTER_ACCESS_FIFO_DEPTH         : integer := 32;
+    constant C_FEATURE_DUT_NAME                         : string := "ctu_can_fd_top";
+
+    -----------------------------------------------------------------------------------------------
+    -- TB-wide variables
+    -----------------------------------------------------------------------------------------------
+    shared variable tb_force                            : t_prot_force_values;
+
+
+end package;
+
+package body tb_top_pkg is
+
+end package body;

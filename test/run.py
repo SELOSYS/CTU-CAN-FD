@@ -82,8 +82,10 @@ def load_slf(vu, curr_path, slf_path):
             lib = vu.add_library(slf["library"], allow_duplicate=True)
 
             for file in slf["source_list"]:
-                #print(f"""Adding file: {p_file(full_path, file["file"])}""")
-                sf = lib.add_source_file(p_file(full_path, file["file"]))
+                tmp_lib = lib
+                if ("library" in file):
+                    tmp_lib = vu.add_library(file["library"], allow_duplicate=True)
+                sf = tmp_lib.add_source_file(p_file(full_path, file["file"]))
                 set_comp_options(sf, file)
 
     else:
@@ -177,6 +179,11 @@ if __name__ == '__main__':
         print("./run.py first argument must be target from sim/ts_sim_config.yml !")
         print_targets()
         sys.exit(1)
+
+    # Vunit computes the implementation-level dependency graph, which false-positives
+    # on circular dependency in this TB's mutually-referencing package bodies.
+    if "--test-prio" not in sys.argv:
+        sys.argv += ["--test-prio", "ordered"]
 
     # First argument is always target pattern -> Drop it, rest is for VUnit
     tgt_pattern = sys.argv[1]

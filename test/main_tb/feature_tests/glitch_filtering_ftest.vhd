@@ -91,12 +91,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package glitch_filtering_ftest is
     procedure glitch_filtering_ftest_exec(
@@ -132,7 +131,7 @@ package body glitch_filtering_ftest is
 
         force_can_rx(DOMINANT, DUT_NODE, chn);
         for i in 1 to tseg1_minus_1_tq loop
-            clk_agent_wait_cycle(chn);
+            clock_agent_wait_cycle(chn, C_COM_ID_CLK_AGENT);
         end loop;
         release_can_rx(chn);
         wait for 50 ns;
@@ -150,7 +149,7 @@ package body glitch_filtering_ftest is
         
         force_can_rx(DOMINANT, DUT_NODE, chn);
         for i in 1 to tseg1 loop
-            clk_agent_wait_cycle(chn);
+            clock_agent_wait_cycle(chn, C_COM_ID_CLK_AGENT);
         end loop;
         release_can_rx(chn);
         wait for 50 ns;

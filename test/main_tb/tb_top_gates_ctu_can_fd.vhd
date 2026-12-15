@@ -83,10 +83,10 @@ context vunit_lib.vunit_context;
 
 -- Common contexts
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.tb_common_context;
-context ctu_can_fd_tb.tb_agents_context;
 context ctu_can_fd_tb.rtl_context;
+
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 library ctu_can_fd_gates;
 
@@ -109,9 +109,6 @@ entity tb_top_ctu_can_fd is
 
         -- Clock configuration of DUT
         cfg_sys_clk_period      : string := "10 ns";
-
-        -- Finish on report Error
-        finish_on_error         : natural := 0;
 
         -- Bit timing config of DUT on CAN bus (used by compliance tests)
         cfg_brp                 : natural := 4;
@@ -150,68 +147,44 @@ end entity;
 architecture tb of tb_top_ctu_can_fd is
 
    -- DUT interface
-   signal clk_sys       : std_logic;
-   signal rst_n         : std_logic;
+   signal clk_sys           : std_logic;
+   signal rst_n             : std_logic;
 
-   signal write_data    : std_logic_vector(31 DOWNTO 0);
-   signal read_data     : std_logic_vector(31 DOWNTO 0);
-   signal address       : std_logic_vector(15 DOWNTO 0);
-   signal scs           : std_logic;
-   signal swr           : std_logic;
-   signal srd           : std_logic;
-   signal sbe           : std_logic_vector(3 DOWNTO 0);
+   signal write_data        : std_logic_vector(31 DOWNTO 0);
+   signal read_data         : std_logic_vector(31 DOWNTO 0);
+   signal address           : std_logic_vector(15 DOWNTO 0);
+   signal scs               : std_logic;
+   signal swr               : std_logic;
+   signal srd               : std_logic;
+   signal sbe               : std_logic_vector(3 DOWNTO 0);
 
-   signal irq           : std_logic;
+   signal irq               : std_logic;
 
-   signal can_tx        : std_logic;
-   signal can_rx        : std_logic;
+   signal can_tx            : std_logic;
+   signal can_rx            : std_logic;
 
-   signal timestamp     : std_logic_vector(63 DOWNTO 0);
-   signal test_probe    : t_ctu_can_fd_test_probe;
+   signal timestamp         : std_logic_vector(63 DOWNTO 0);
 
-   signal scan_enable   : std_logic;
+   signal tp_rx_trigger_nbs : std_logic;
+   signal tp_rx_trigger_wbs : std_logic;
+   signal tp_tx_trigger     : std_logic;
+
+   signal scan_mode         : std_logic;
 
    -- Test control
-   signal test_start    : std_logic := '0';
-   signal test_done     : std_logic := '0';
-   signal test_success  : std_logic := '0'; -- 0 fail / 1 success
+   signal test_start        : std_logic := '0';
+   signal test_done         : std_logic := '0';
+   signal test_success      : std_logic := '0'; -- 0 fail / 1 success
 
    component ctu_can_fd_vip is
    generic(
        -- Test details
-       test_name               : string;
        test_type               : string;
        func_cov_en             : boolean;
 
        -- DUT configuration
        G_RX_BUF_SIZE          : natural;
-       G_TXT_BUF_COUNT        : natural range 2 to 8 := 8;
-
-       -- DUT Clock period
-       cfg_sys_clk_period      : string;
-       finish_on_error         : natural;
-
-       -- Bit timing cofnig used in; compliance tests
-       cfg_brp                 : natural;
-       cfg_prop                : natural;
-       cfg_ph_1                : natural;
-       cfg_ph_2                : natural;
-       cfg_sjw                 : natural;
-       cfg_brp_fd              : natural;
-       cfg_prop_fd             : natural;
-       cfg_ph_1_fd             : natural;
-       cfg_ph_2_fd             : natural;
-       cfg_sjw_fd              : natural;
-
-       -- Secondary sample point config
-       cfg_ssp_src             : natural;
-       cfg_ssp_offset          : natural;
-
-       -- Seed
-       seed                    : natural := 0;
-
-       -- Reference test iterations
-        reference_iterations   : natural range 1 to 1000 := 1000
+       G_TXT_BUF_COUNT        : natural range 2 to 8 := 8
     );
     port(
        -- Test control
@@ -223,7 +196,7 @@ architecture tb of tb_top_ctu_can_fd is
        clk_sys             : out std_logic;
        rst_n               : out std_logic;
 
-       scan_enable         : out   std_logic;
+       scan_mode           : out   std_logic;
 
        write_data          : out   std_logic_vector(31 DOWNTO 0);
        read_data           : in    std_logic_vector(31 DOWNTO 0);
@@ -238,7 +211,10 @@ architecture tb of tb_top_ctu_can_fd is
        can_tx              : in    std_logic;
        can_rx              : out   std_logic;
 
-       test_probe          : in    t_ctu_can_fd_test_probe;
+       tp_rx_trigger_nbs   : in    std_logic;
+       tp_rx_trigger_wbs   : in    std_logic;
+       tp_tx_trigger       : in    std_logic;
+
        timestamp           : out   std_logic_vector(63 DOWNTO 0)
     );
     end component;
@@ -251,35 +227,35 @@ begin
     i_dut : entity ctu_can_fd_gates.ctu_can_fd_top
     port map (
         -- Clock and Asynchronous reset
-        clk_sys     => clk_sys,
-        rst_n       => rst_n,
+        clk_sys             => clk_sys,
+        rst_n               => rst_n,
 
         -- DFT support
-        scan_mode   => scan_enable,
+        scan_mode           => scan_mode,
 
         -- Memory interface
-        data_in     => write_data,
-        data_out    => read_data,
-        adress      => address,
-        scs         => scs,
-        srd         => srd,
-        swr         => swr,
-        sbe         => sbe,
+        data_in             => write_data,
+        data_out            => read_data,
+        adress              => address,
+        scs                 => scs,
+        srd                 => srd,
+        swr                 => swr,
+        sbe                 => sbe,
 
         -- Interrupt Interface
-        irq         => irq,
+        irq                 => irq,
 
         -- CAN Bus Interface
-        can_tx      => can_tx,
-        can_rx      => can_rx,
+        can_tx              => can_tx,
+        can_rx              => can_rx,
 
         -- Test probe
-        \test_probe[rx_trigger_nbs]\    => test_probe.rx_trigger_nbs,
-        \test_probe[rx_trigger_wbs]\    => test_probe.rx_trigger_wbs,
-        \test_probe[tx_trigger]\        => test_probe.tx_trigger,
+        tp_rx_trigger_nbs   => tp_rx_trigger_nbs,
+        tp_rx_trigger_wbs   => tp_rx_trigger_wbs,
+        tp_tx_trigger       => tp_tx_trigger,
 
         -- Timestamp for time based transmission / reception
-        timestamp   => timestamp
+        timestamp           => timestamp
     );
 
 
@@ -288,127 +264,115 @@ begin
     ---------------------------------------------------------------------------
     i_ctu_can_fd_vip : ctu_can_fd_vip
     generic map(
-        test_name               => test_name,
-        test_type               => test_type,
-        func_cov_en             => func_cov_en,
+        test_type           => test_type,
+        func_cov_en         => func_cov_en,
 
-        G_RX_BUF_SIZE          => G_RX_BUF_SIZE,
-        G_TXT_BUF_COUNT        => G_TXT_BUF_COUNT,
-
-        cfg_sys_clk_period      => cfg_sys_clk_period,
-        finish_on_error         => finish_on_error,
-
-        cfg_brp                 => cfg_brp,
-        cfg_prop                => cfg_prop,
-        cfg_ph_1                => cfg_ph_1,
-        cfg_ph_2                => cfg_ph_2,
-        cfg_sjw                 => cfg_sjw,
-        cfg_brp_fd              => cfg_brp_fd,
-        cfg_prop_fd             => cfg_prop_fd,
-        cfg_ph_1_fd             => cfg_ph_1_fd,
-        cfg_ph_2_fd             => cfg_ph_2_fd,
-        cfg_sjw_fd              => cfg_sjw_fd,
-
-        cfg_ssp_src             => cfg_ssp_src,
-        cfg_ssp_offset          => cfg_ssp_offset,
-
-        seed                    => seed,
-        reference_iterations    => reference_iterations
+        G_RX_BUF_SIZE       => G_RX_BUF_SIZE,
+        G_TXT_BUF_COUNT     => G_TXT_BUF_COUNT
     )
     port map(
         -- Test control
-        test_start         => test_start,
-        test_done          => test_done,
-        test_success       => test_success,
+        test_start          => test_start,
+        test_done           => test_done,
+        test_success        => test_success,
 
         -----------------------------------------------------------------------
         -- DUT interface
         -----------------------------------------------------------------------
 
         -- Clock, reset
-        clk_sys     => clk_sys,
-        rst_n       => rst_n,
+        clk_sys             => clk_sys,
+        rst_n               => rst_n,
 
         -- DFT support
-        scan_enable => scan_enable,
+        scan_mode           => scan_mode,
 
         -- Memory bus
-        write_data  => write_data,
-        read_data   => read_data,
-        adress      => address,
-        scs         => scs,
-        srd         => srd,
-        swr         => swr,
-        sbe         => sbe,
+        write_data          => write_data,
+        read_data           => read_data,
+        adress              => address,
+        scs                 => scs,
+        srd                 => srd,
+        swr                 => swr,
+        sbe                 => sbe,
 
         -- Interrupt
-        irq         => irq,
+        irq                 => irq,
 
         -- CAN bus
-        can_tx      => can_tx,
-        can_rx      => can_rx,
+        can_tx              => can_tx,
+        can_rx              => can_rx,
 
         -- Test interface
-        test_probe  => test_probe,
+        tp_rx_trigger_nbs   => tp_rx_trigger_nbs,
+        tp_rx_trigger_wbs   => tp_rx_trigger_wbs,
+        tp_tx_trigger       => tp_tx_trigger,
 
         -- Timestamp
-        timestamp   => timestamp
+        timestamp           => timestamp
     );
 
 
     ---------------------------------------------------------------------------
+    ---------------------------------------------------------------------------
     -- Vunit manager - controls CTU CAN FD VIP
+    ---------------------------------------------------------------------------
     ---------------------------------------------------------------------------
     p_vunit_manager : process
     begin
         test_runner_setup(runner, runner_cfg);
-        wait for 10 ns;
 
-        info("***************************************************************");
-        info("CTU CAN FD main testbench");
-        info("");
-        info("Test configuration:");
-        info("  Test type: " & test_type);
-        info("  Test name: " & test_name);
-        info("  No. of iterations: " & integer'image(iterations));
-        info("  System clock period: " & cfg_sys_clk_period);
-        info("  Log level: " & t_log_verbosity'image(log_level));
-        info("  Seed: " & integer'image(seed));
-        info("  Reference test iterations: " & integer'image(reference_iterations));
-        info("  Timeout: " & timeout);
-        info("  Finish on error: " & integer'image(finish_on_error));
-        info("  Force support: " & boolean'image(is_force_supported));
-        info("");
-        info("DUT configuration:");
-        info("  RX buffer size: " & integer'image(G_RX_BUF_SIZE));
-        info("  TXT Buffer count: " & integer'image(G_TXT_BUF_COUNT));
-        info("  Filter A: " & boolean'image(G_FILT_A_EN));
-        info("  Filter B: " & boolean'image(G_FILT_B_EN));
-        info("  Filter C: " & boolean'image(G_FILT_C_EN));
-        info("  Range filter: " & boolean'image(G_FILT_RANGE_EN));
-        info("  Traffic counters: " & boolean'image(G_TRAFFIC_CTRS_EN));
-        info("  Target technology: " & integer'image(G_TECHNOLOGY));
-        info("  Reset synchronous: " & boolean'image(G_RST_SYNC));
-        info("  Reset Buffer RAMS: " & boolean'image(G_RESET_BUF_RAMS));
-        info("");
-        info("Bit timing settings (Nominal):");
-        info("  BRP: " & integer'image(cfg_brp));
-        info("  PH1: " & integer'image(cfg_ph_1));
-        info("  PROP: " & integer'image(cfg_prop));
-        info("  PH2: " & integer'image(cfg_ph_2));
-        info("  SJW: " & integer'image(cfg_sjw));
-        info("");
-        info("Bit timing settings (Data):");
-        info("  BRP: " & integer'image(cfg_brp_fd));
-        info("  PH1: " & integer'image(cfg_ph_1_fd));
-        info("  PROP: " & integer'image(cfg_prop_fd));
-        info("  PH2: " & integer'image(cfg_ph_2_fd));
-        info("  SJW: " & integer'image(cfg_sjw_fd));
-        info("Secondary sample point:");
-        info("  Source: " & integer'image(cfg_ssp_src));
-        info("  Offset: " & integer'image(cfg_ssp_offset));
-        info("");
-        info("***************************************************************");
+        ---------------------------------------------------------------------------
+        -- Populate configuration database
+        ---------------------------------------------------------------------------
+        -- Common test stuff
+        config_db.put("TEST_NAME",              test_name);
+        config_db.put("TEST_TYPE",              test_type);
+        config_db.put("ITERATIONS",             iterations);
+        config_db.put("SEED",                   seed);
+        config_db.put("TIMEOUT",                time'value(timeout));
+        config_db.put("LOG_LEVEL",              t_log_verbosity'image(log_level));
+        config_db.put("REFERENCE_ITERATIONS",   reference_iterations);
+        config_db.put("IS_FORCE_SUPPORTED",     is_force_supported);
+
+        -- Clocks
+        config_db.put("CLK_SYS_PERIOD",         time'value(cfg_sys_clk_period));
+        -- Both clocks are the same in CTU CAN FD!
+        config_db.put("CLK_CAN_PERIOD",         time'value(cfg_sys_clk_period));
+
+        -- DUT configuration
+        config_db.put("RX_BUF_SIZE",            G_RX_BUF_SIZE);
+        config_db.put("TXT_BUF_COUNT",          G_TXT_BUF_COUNT);
+        config_db.put("FILT_A_EN",              G_FILT_A_EN);
+        config_db.put("FILT_A_EN",              G_FILT_B_EN);
+        config_db.put("FILT_C_EN",              G_FILT_C_EN);
+        config_db.put("FILT_RANGE_EN",          G_FILT_RANGE_EN);
+        config_db.put("TRAFFIC_CTRS_EN",        G_TRAFFIC_CTRS_EN);
+        config_db.put("TECHNOLOGY",             G_TECHNOLOGY);
+        config_db.put("RST_SYNC",               G_RST_SYNC);
+        config_db.put("RESET_BUF_RAMS",         G_RESET_BUF_RAMS);
+
+        -- Bit timing config of DUT on CAN bus
+        config_db.put("BRP",                    cfg_brp);
+        config_db.put("PH_1",                   cfg_ph_1);
+        config_db.put("PROP",                   cfg_prop);
+        config_db.put("PH_2",                   cfg_ph_2);
+        config_db.put("SJW",                    cfg_sjw);
+
+        config_db.put("BRP_FD",                 cfg_brp_fd);
+        config_db.put("PH_1_FD",                cfg_ph_1_fd);
+        config_db.put("PROP_FD",                cfg_prop_fd);
+        config_db.put("PH_2_FD",                cfg_ph_2_fd);
+        config_db.put("SJW_FD",                 cfg_sjw_fd);
+
+        -- Secondary sample point config
+        config_db.put("SSP_SRC",                cfg_ssp_src);
+        config_db.put("SSP_OFFSET",             cfg_ssp_offset);
+
+        config_db.randomize;
+        config_db.print;
+
+        wait for 1 ns;
 
         show(get_logger(default_checker), display_handler, pass);
         set_log_verbosity(log_level, global_verbosity);
@@ -416,9 +380,9 @@ begin
         tb_force.set_force_supported(is_force_supported);
 
         for i in 1 to iterations loop
-            info("***************************************************************");
-            info(" Iteration nr: " & integer'image(i));
-            info("***************************************************************");
+            info_m("***************************************************************");
+            info_m(" Iteration nr: " & integer'image(i));
+            info_m("***************************************************************");
 
             -- Execute test
             test_start <= '1';
@@ -439,13 +403,7 @@ begin
 
         -- Finish succesfully
         test_runner_cleanup(runner);
+        std.env.finish;
     end process;
-
-    ---------------------------------------------------------------------------
-    -- Spawn watchdog
-    ---------------------------------------------------------------------------
-    g_watchdog: if time'value(timeout) > 0 ns generate
-        test_runner_watchdog(runner, time'value(timeout));
-    end generate;
 
 end architecture;

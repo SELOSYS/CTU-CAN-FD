@@ -2,8 +2,7 @@
 --
 -- CTU CAN FD IP Core
 -- Copyright (C) 2021-2023 Ondrej Ille
--- Copyright (C) 2023-2026 Logic Design Services Ltd.
--- Copyright (C) 2026-     SELOSYS Ltd.
+-- Copyright (C) 2023-     Logic Design Services Ltd.s
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
 -- of this VHDL component and associated documentation files (the "Component"),
@@ -68,83 +67,20 @@
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
---  Purpose:
---    Main test package for CTU CAN FD controller. Contains all test resources
---    for running CTU CAN FD test-bench and low-level access functions.
+-- Package:
+--      tb_feature_test_helpers_pkg
 --
---    Note that in this library several types are (nearly) the same as types
---    in synthesizable code! This is done on purpose, to avoid using wrongly
---    defined values. These types are defined from documentation manually.
---
---------------------------------------------------------------------------------
--- Revision History:
---    27.5.2016   Created file
---    13.1.2017   Added formatting of identifier in ctu_send_frame,
---                ctu_read_frame to fit the native decimal interpretation
---                (the same way as in C driver)
---    27.11.2017  Added "reset_test" function fix. Implemented reset synchroniser
---                to avoid async reset in the core. As consequnce after the core
---                reset is released, the core has to wait at least TWO clock
---                cycles till the reset is synchronised and deasserted.
---    06.02.2018  Modified the library to work with generated constants from the
---                8 bit register map generated from IP-XACT.
---    09.02.2018  Added support fow RWCNT field in the SW_CAN_Frame.
---    15.02.2018  Added support for TXT Buffer commands in CAN Send frame
---                procedure.
---    23.02.2018  Corrected "generate_can_frame" function for proper placement
---                of BASE identifier to unsigned value.
---     28.4.2018  Converted TXT Buffer access functions to use generated macros.
---      1.5.2018  1. Added HAL layer types and functions.
---                2. Added Byte enable support to memory access functions.
---      7.6.2018  Added "ctu_put_tx_frame" procedure.
---     18.6.2018  Added optimized clock_gen_proc, timestamp_gen_proc procedures.
---     15.9.2018  Added support for message filter manipulation!
---     27.9.2018  Added burst support for avalon access. Added option to read
---                frame from RX Buffer via burst partially!
---    19.11.2019  Added options to force transmitter delay and timestamp in
---                feature tests.
---     09.3.2021  Port to main test-bench, remove unit test stuff (kept in
---                original CanTestLib library). Use agents instead of direct
---                passing of memory buses!
+-- Purpose:
+--      Helper functions for feature tests
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
 
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
-use ctu_can_fd_tb.timestamp_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
-use ctu_can_fd_tb.test_probe_agent_pkg.all;
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
-
-package feature_test_agent_pkg is
-
-    ---------------------------------------------------------------------------
-    ---------------------------------------------------------------------------
-    -- Communication constants
-    ---------------------------------------------------------------------------
-    ---------------------------------------------------------------------------
-
-    -- Supported commands
-    constant FEATURE_TEST_AGNT_FORCE_BUS                : integer := 0;
-    constant FEATURE_TEST_AGNT_RELEASE_BUS              : integer := 1;
-    constant FEATURE_TEST_AGNT_FORCE_CAN_RX             : integer := 2;
-    constant FEATURE_TEST_AGNT_RELEASE_CAN_RX           : integer := 3;
-    constant FEATURE_TEST_AGNT_SET_TRV_DELAY            : integer := 4;
-    constant FEATURE_TEST_AGNT_CHECK_BUS_LEVEL          : integer := 5;
-    constant FEATURE_TEST_AGNT_CHECK_CAN_TX             : integer := 6;
-    constant FEATURE_TEST_AGNT_GET_CAN_TX               : integer := 7;
-    constant FEATURE_TEST_AGNT_GET_CAN_RX               : integer := 8;
-    constant FEATURE_TEST_AGNT_FLIP_BUS                 : integer := 10;
-
-    -- Tag for messages
-    constant FEATURE_TEST_AGENT_TAG : string := "Feature test Agent: ";
-
+package tb_feature_test_helpers_pkg is
 
     ----------------------------------------------------------------------------
     ----------------------------------------------------------------------------
@@ -489,11 +425,6 @@ package feature_test_agent_pkg is
     end record;
 
 
-    type t_feature_node is(
-        DUT_NODE,
-        TEST_NODE
-    );
-
     type t_tgt_test_mem is(
         TST_TGT_RX_BUF,
         TST_TGT_TXT_BUF_1,
@@ -612,130 +543,9 @@ package feature_test_agent_pkg is
         variable id_out         : out   std_logic_vector(28 downto 0)
     );
 
-    ---------------------------------------------------------------------------
-    -- Force bus level to given value. Applicable only in feature tests!
-    --
-    -- Arguments:
-    --  bus_val     Value to be forced
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure force_bus_level(
-        constant value                  : in    std_logic;
-        signal   channel                : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Flip bus level to opposite value than AND of DUT and Test Node CAN TX.
-    -- Applicable only in feature tests!
-    --
-    -- Arguments:
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure flip_bus_level(
-        signal   channel                : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Cancels the effect of "force_bus_level" and "flip_bus_level".
-    -- Applicable only in feature tests.
-    --
-    -- Arguments:
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure release_bus_level(
-        signal channel                  : inout t_com_channel
-    );
-
-
-    ---------------------------------------------------------------------------
-    -- Check bus level to be equal to a value.
-    --
-    -- Arguments:
-    --  value       Expected value of bus
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure check_bus_level(
-        constant value                    : in    std_logic;
-        constant msg                      : in    string;
-        signal   channel                  : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Force CAN RX of single controller to given value. This can be used when
-    -- only RX value of single node shall be forced to different value
-    --
-    -- Applicable only in feature tests!
-    --
-    -- Arguments:
-    --  value       Value to be forced
-    --  node        Node on whose RX to force the value!
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure force_can_rx(
-        constant value           : in    std_logic;
-        constant node            : in    t_feature_node;
-        signal   channel         : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Release CAN_RX value. Applicable only in feature tests!
-    --
-    -- Arguments:
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure release_can_rx(
-        signal   channel         : inout t_com_channel
-    );
-
-
-    ---------------------------------------------------------------------------
-    -- Checks value send on CAN_TX by a node.
-    --
-    -- Arguments:
-    --  value       Expected value to be sent
-    --  node        Node whose CAN_TX value ot check
-    --  msg         Message to be printed
-    --  channel     Communication channel
-    ---------------------------------------------------------------------------
-    procedure check_can_tx(
-        constant value              : in    std_logic;
-        constant node               : in    t_feature_node;
-        constant msg                : in    string;
-        signal   channel            : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Reads value send on CAN_TX by a node.
-    --
-    -- Arguments:
-    --  node        Node whose CAN_TX value ot check
-    --  channel     Communication channel
-    --  value       Read value.
-    ---------------------------------------------------------------------------
-    procedure get_can_tx(
-        constant node               : in    t_feature_node;
-        variable value              : out   std_logic;
-        signal   channel            : inout t_com_channel
-    );
-
-    ---------------------------------------------------------------------------
-    -- Reads value received on CAN_RX by a node.
-    --
-    -- Arguments:
-    --  node        Node whose CAN_TX value ot check
-    --  channel     Communication channel
-    --  value       Read value.
-    ---------------------------------------------------------------------------
-    procedure get_can_rx(
-        constant node               : in    t_feature_node;
-        variable value              : out   std_logic;
-        signal   channel            : inout t_com_channel
-    );
-
     ----------------------------------------------------------------------------
     -- Memory access routines
     ----------------------------------------------------------------------------
-
 
     ----------------------------------------------------------------------------
     -- Execute write access to CTU CAN FD Core (via memory bus agent). If size
@@ -840,34 +650,71 @@ package feature_test_agent_pkg is
 
     ----------------------------------------------------------------------------
     ----------------------------------------------------------------------------
-    -- CAN feauture TB configuration routines
+    -- CAN TB wrappers
     ----------------------------------------------------------------------------
     ----------------------------------------------------------------------------
 
-    ----------------------------------------------------------------------------
-    -- Configure transmitter delay. Valid only in feature tests.
-    --
-    -- Arguments:
-    --  tx_del          Delay to be set
-    --  node            Node which shall be accessed (Test node or DUT).
-    --  channel         Communication channel
-    ----------------------------------------------------------------------------
+    procedure set_timestamp(
+        constant ts_value       : in    std_logic_vector(63 downto 0);
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure check_can_tx(
+                 value          : in    std_logic;
+        constant node           : in    t_feature_node;
+                 msg            : in    string;
+        signal   channel        : inout t_com_channel
+    );
+
     procedure set_transceiver_delay(
         constant tx_del         : in    time;
         constant node           : in    t_feature_node;
         signal   channel        : inout t_com_channel
     );
 
-    ----------------------------------------------------------------------------
-    -- Configure timestamp in feature TB on inputs of DUT Node. Test node has
-    -- timestamp tied.
-    --
-    -- Arguments:
-    --  ts_value        Value to be forced to timestamp.
-    --  node            Node which shall be accessed (Test node or DUT).
-    ----------------------------------------------------------------------------
-    procedure set_timestamp(
-        constant ts_value       : in    std_logic_vector(63 downto 0);
+    procedure force_bus_level(
+        constant value          : in    std_logic;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure release_bus_level(
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure check_bus_level(
+        constant value          : in    std_logic;
+        constant msg            : in    string;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure get_can_tx(
+        constant node           : in    t_feature_node;
+        variable value          : out   std_logic;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure get_can_rx(
+        constant node           : in    t_feature_node;
+        variable value          : out   std_logic;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure force_can_rx(
+        constant value          : in    std_logic;
+        constant node           : in    t_feature_node;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure release_can_rx(
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure check_irq(
+        constant value          : in    std_logic;
+        signal   channel        : inout t_com_channel
+    );
+
+    procedure flip_bus_level(
         signal   channel        : inout t_com_channel
     );
 
@@ -1856,7 +1703,8 @@ package feature_test_agent_pkg is
     --  ff           State to poll on.
     ----------------------------------------------------------------------------
     procedure ctu_wait_sync_seg(
-        constant node               : in    t_feature_node;        signal   channel            : inout t_com_channel
+        constant node               : in    t_feature_node;
+        signal   channel            : inout t_com_channel
     );
 
     ----------------------------------------------------------------------------
@@ -1936,75 +1784,11 @@ package feature_test_agent_pkg is
         signal   channel        : inout t_com_channel
     );
 
-    ----------------------------------------------------------------------------
-    ----------------------------------------------------------------------------
-    -- Components declaration
-    ----------------------------------------------------------------------------
-    ----------------------------------------------------------------------------
-    component feature_test_agent is
-    generic(
-        -- Test details
-        test_name               : string;
-        test_type               : string;
-
-        -- DUT config
-        cfg_sys_clk_period      : string;
-        cfg_brp                 : natural;
-        cfg_prop                : natural;
-        cfg_ph_1                : natural;
-        cfg_ph_2                : natural;
-        cfg_sjw                 : natural;
-        cfg_brp_fd              : natural;
-        cfg_prop_fd             : natural;
-        cfg_ph_1_fd             : natural;
-        cfg_ph_2_fd             : natural;
-        cfg_sjw_fd              : natural;
-
-        -- Secondary sample point
-        cfg_ssp_src             : natural;
-        cfg_ssp_offset          : natural
-    );
-    port(
-        -----------------------------------------------------------------------
-        -- Test node connections
-        -----------------------------------------------------------------------
-        clk_sys         :   in  std_logic;
-        rst_n           :   in  std_logic;
-
-        write_data      :   in  std_logic_vector(31 DOWNTO 0);
-        read_data       :   out std_logic_vector(31 DOWNTO 0);
-        adress          :   in  std_logic_vector(15 DOWNTO 0);
-        scs             :   in  std_logic;
-        srd             :   in  std_logic;
-        swr             :   in  std_logic;
-        sbe             :   in  std_logic_vector(3 DOWNTO 0);
-
-        -- CAN bus from/to DUT
-        dut_can_tx      :   in  std_logic;
-        dut_can_rx      :   out std_logic;
-
-        -- Test Nodes test probe output
-        test_node_test_probe  : out t_ctu_can_fd_test_probe;
-        test_node_scan_enable : in  std_logic
-    );
-    end component;
-
 end package;
 
+package body tb_feature_test_helpers_pkg is
 
-
---------------------------------------------------------------------------------
---------------------------------------------------------------------------------
---------------------------------------------------------------------------------
--- Package implementation
---------------------------------------------------------------------------------
---------------------------------------------------------------------------------
---------------------------------------------------------------------------------
-
-package body feature_test_agent_pkg is
-
-
-    function add_unsigned(
+     function add_unsigned(
         operator1               : in    std_logic_vector(11 downto 0);
         operator2               : in    std_logic_vector(11 downto 0)
     ) return std_logic_vector is
@@ -2173,132 +1957,40 @@ package body feature_test_agent_pkg is
         end if;
     end procedure;
 
-
-    procedure force_bus_level(
-        constant value                  : in    std_logic;
-        signal   channel                : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG &
-             "Forcing bus level to: " & std_logic'image(value));
-        com_channel_data.set_param(value);
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_FORCE_BUS);
-        debug_m("Bus level forced");
-    end procedure;
-
-    procedure flip_bus_level(
-        signal   channel                : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG &
-             "Flipping bus level value");
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_FLIP_BUS);
-        debug_m("Bus level flipped");
-    end procedure;
-
-    procedure release_bus_level(
-        signal channel                  : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG & "Releasing bus level");
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_RELEASE_BUS);
-        debug_m("Bus level released");
-    end procedure;
-
-
-    procedure check_bus_level(
-        constant value                    : in    std_logic;
-        constant msg                      : in    string;
-        signal   channel                  : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG & msg);
-        com_channel_data.set_param(value);
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_CHECK_BUS_LEVEL);
-        debug_m("Bus level checked");
-    end procedure;
-
-
-    procedure force_can_rx(
-        constant value           : in    std_logic;
-        constant node            : in    t_feature_node;
-        signal   channel         : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG &
-             "Forcing CAN RX of: " & t_feature_node'image(node) &
-             " to: " & std_logic'image(value));
-
-        com_channel_data.set_param(value);
-        if (node = DUT_NODE) then
-            com_channel_data.set_param(0);
-        else
-            com_channel_data.set_param(1);
-        end if;
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_FORCE_CAN_RX);
-        debug_m("CAN RX forced");
-    end procedure;
-
-
-    procedure release_can_rx(
-        signal   channel         : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG & "Releasing CAN RX");
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_RELEASE_CAN_RX);
-        debug_m("CAN RX released");
-    end procedure;
-
-
-    procedure check_can_tx(
-        constant value              : in    std_logic;
-        constant node               : in    t_feature_node;
-        constant msg                : in    string;
-        signal   channel            : inout t_com_channel
-    ) is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG & msg);
-        if (node = DUT_NODE) then
-            com_channel_data.set_param(0);
-        else
-            com_channel_data.set_param(1);
-        end if;
-        com_channel_data.set_param(value);
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_CHECK_CAN_TX);
-        debug_m("CAN TX Checked");
-    end procedure;
-
-
-    procedure get_can_tx(
-        constant node               : in    t_feature_node;
-        variable value              : out   std_logic;
-        signal   channel            : inout t_com_channel
+    procedure disable_mem_bus_master_reporting(
+        constant node    : in    t_feature_node;
+        signal   channel : inout t_com_channel
     ) is
     begin
         if (node = DUT_NODE) then
-            com_channel_data.set_param(0);
+            mem_bus_master_agent_disable_transaction_reporting(
+                channel     => channel,
+                id          => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT
+            );
         else
-            com_channel_data.set_param(1);
+            mem_bus_master_agent_disable_transaction_reporting(
+                channel     => channel,
+                id          => C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT
+            );
         end if;
-        com_channel_data.set_param(value);
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_GET_CAN_TX);
-        value := com_channel_data.get_param;
     end procedure;
 
-
-    procedure get_can_rx(
-        constant node               : in    t_feature_node;
-        variable value              : out   std_logic;
-        signal   channel            : inout t_com_channel
+    procedure enable_mem_bus_master_reporting(
+        constant node    : in    t_feature_node;
+        signal   channel : inout t_com_channel
     ) is
     begin
         if (node = DUT_NODE) then
-            com_channel_data.set_param(0);
+            mem_bus_master_agent_enable_transaction_reporting(
+                channel     => channel,
+                id          => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT
+            );
         else
-            com_channel_data.set_param(1);
+            mem_bus_master_agent_enable_transaction_reporting(
+                channel     => channel,
+                id          => C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT
+            );
         end if;
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_GET_CAN_RX);
-        value := com_channel_data.get_param;
     end procedure;
 
 
@@ -2310,23 +2002,23 @@ package body feature_test_agent_pkg is
         constant  stat_burst    : in    boolean := false
     )is
     begin
-
-        -- Set chip select
         if (node = DUT_NODE) then
-            mem_bus_agent_set_slave_index(channel, 0);
+            mem_bus_master_agent_write(
+                channel     => channel,
+                id          => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT,
+                address     => to_integer(unsigned(w_offset)),
+                write_data  => w_data,
+                blocking    => true);
         elsif (node = TEST_NODE) then
-            mem_bus_agent_set_slave_index(channel, 1);
+            mem_bus_master_agent_write(
+                channel     => channel,
+                id          => C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT,
+                address     => to_integer(unsigned(w_offset)),
+                write_data  => w_data,
+                blocking    => true);
         else
             error_m("Invalid slave node");
         end if;
-
-        -- Memory bus agent should handle also bursts
-        mem_bus_agent_write(
-            channel => channel,
-            address => to_integer(unsigned(w_offset)),
-            write_data => w_data,
-            blocking => true
-        );
     end procedure;
 
 
@@ -2381,40 +2073,23 @@ package body feature_test_agent_pkg is
         constant  stat_burst    : in    boolean := false
     )is
     begin
-
-        -- Set chip select
         if (node = DUT_NODE) then
-            mem_bus_agent_set_slave_index(channel, 0);
+            mem_bus_master_agent_read(
+                channel     => channel,
+                id          => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT,
+                address     => to_integer(unsigned(r_offset)),
+                read_data   => r_data,
+                stat_burst  => stat_burst);
         elsif (node = TEST_NODE) then
-            mem_bus_agent_set_slave_index(channel, 1);
+            mem_bus_master_agent_read(
+                channel     => channel,
+                id          => C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT,
+                address     => to_integer(unsigned(r_offset)),
+                read_data   => r_data,
+                stat_burst  => stat_burst);
         else
             error_m("Invalid slave node");
         end if;
-
-        mem_bus_agent_read(
-            channel  => channel,
-            address  => to_integer(unsigned(r_offset)),
-            read_data => r_data,
-            stat_burst => stat_burst
-        );
-    end procedure;
-
-
-    procedure set_transceiver_delay(
-        constant tx_del         : in    time;
-        constant node           : in    t_feature_node;
-        signal   channel        : inout t_com_channel
-    )is
-    begin
-        info_m(FEATURE_TEST_AGENT_TAG & " Setting transceiver delay");
-        com_channel_data.set_param(tx_del);
-        if (node = DUT_NODE) then
-            com_channel_data.set_param(0);
-        else
-            com_channel_data.set_param(1);
-        end if;
-        send(channel, C_FEATURE_TEST_AGENT_ID, FEATURE_TEST_AGNT_SET_TRV_DELAY);
-        debug_m(FEATURE_TEST_AGENT_TAG & " Transceiver delay set");
     end procedure;
 
 
@@ -2423,9 +2098,140 @@ package body feature_test_agent_pkg is
         signal   channel        : inout t_com_channel
     )is
     begin
-        timestamp_agent_timestamp_preset(channel, ts_value);
+        timestamp_agent_timestamp_preset(
+            channel     => channel,
+            id          => C_COM_ID_TIMESTAMP_AGENT,
+            timestamp   => ts_value);
     end procedure;
 
+    procedure check_can_tx(
+                 value          : in    std_logic;
+        constant node           : in    t_feature_node;
+                 msg            : in    string;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_check_can_tx(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            value       => value,
+            node        => node,
+            msg         => msg);
+    end procedure;
+
+    procedure set_transceiver_delay(
+        constant tx_del         : in    time;
+        constant node           : in    t_feature_node;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_set_transceiver_delay(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            tx_del      => tx_del,
+            node        => node);
+    end procedure;
+
+    procedure force_bus_level(
+        constant value          : in    std_logic;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_force_bus_level(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            value       => value);
+    end procedure;
+
+    procedure release_bus_level(
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_release_bus_level(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT);
+    end procedure;
+
+    procedure check_bus_level(
+        constant value          : in    std_logic;
+        constant msg            : in    string;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_check_bus_level(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            value       => value,
+            msg         => msg);
+    end procedure;
+
+    procedure get_can_tx(
+        constant node           : in    t_feature_node;
+        variable value          : out   std_logic;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_get_can_tx(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            node        => node,
+            value       => value);
+    end procedure;
+
+    procedure get_can_rx(
+        constant node           : in    t_feature_node;
+        variable value          : out   std_logic;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_get_can_rx(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            node        => node,
+            value       => value);
+    end procedure;
+
+    procedure force_can_rx(
+        constant value          : in    std_logic;
+        constant node           : in    t_feature_node;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_force_can_rx(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT,
+            value       => value,
+            node        => node);
+    end procedure;
+
+    procedure release_can_rx(
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_release_can_rx(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT);
+    end procedure;
+
+    procedure check_irq(
+        constant value          : in    std_logic;
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        dio_agent_check(
+            channel     => channel,
+            id          => C_COM_ID_IRQ_DIO_AGENT,
+            value       => value);
+    end procedure;
+
+    procedure flip_bus_level(
+        signal   channel        : inout t_com_channel
+    ) is
+    begin
+        feature_test_agent_flip_bus_level(
+            channel     => channel,
+            id          => C_COM_ID_FEATURE_TEST_AGENT);
+    end procedure;
 
     procedure ctu_set_bit_time_cfg(
         constant bus_timing     : in    t_ctu_bit_time_cfg;
@@ -3304,7 +3110,7 @@ package body feature_test_agent_pkg is
                                         (OTHERS => '0');
     begin
         info_m("Waiting till bus idle in node: " & t_feature_node'image(node));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
 
         ctu_read(r_data, STATUS_ADR, node, channel);
         while (r_data(IDLE_IND) = '0') loop
@@ -3312,7 +3118,7 @@ package body feature_test_agent_pkg is
         end loop;
 
         info_m("Done");
-        mem_bus_agent_enable_transaction_reporting(channel);
+        enable_mem_bus_master_reporting(node, channel);
     end procedure;
 
 
@@ -3324,7 +3130,7 @@ package body feature_test_agent_pkg is
                                         (OTHERS => '0');
     begin
         info_m("Waiting till error frame in node: " & t_feature_node'image(node));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
 
         -- Wait until unit starts to transmitt or recieve
         ctu_read(r_data, STATUS_ADR, node, channel);
@@ -3339,7 +3145,7 @@ package body feature_test_agent_pkg is
         end loop;
 
         info_m("Done");
-        mem_bus_agent_enable_transaction_reporting(channel);
+        enable_mem_bus_master_reporting(node, channel);
     end procedure;
 
 
@@ -3376,7 +3182,7 @@ package body feature_test_agent_pkg is
 
         -- Wait for calculated amount of clock cycles!
         for i in 0 to wait_time - 1 loop
-            clk_agent_wait_cycle(channel);
+            clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
         end loop;
     end procedure;
 
@@ -3392,7 +3198,7 @@ package body feature_test_agent_pkg is
         -- Wait until unit starts to transmitt or recieve
         info_m("Waiting till TX/RX of frame starts in node: " &
                 t_feature_node'image(node));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
 
         while (true) loop
             ctu_read(r_data, STATUS_ADR, node, channel);
@@ -3404,7 +3210,7 @@ package body feature_test_agent_pkg is
             end if;
         end loop;
 
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
         info_m("Done");
     end procedure;
 
@@ -3416,7 +3222,7 @@ package body feature_test_agent_pkg is
         variable fault_state    :       t_ctu_fault_state;
     begin
         info_m("Waiting till bus is on in node: " & t_feature_node'image(node));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
 
         ctu_get_fault_state(fault_state, node, channel);
         while (fault_state /= fc_error_active) loop
@@ -3424,7 +3230,7 @@ package body feature_test_agent_pkg is
             wait for 200 ns;
         end loop;
 
-        mem_bus_agent_enable_transaction_reporting(channel);
+        enable_mem_bus_master_reporting(node, channel);
         info_m("Bus on in node: " & t_feature_node'image(node));
     end procedure;
 
@@ -4504,7 +4310,7 @@ package body feature_test_agent_pkg is
         ctu_write(data_i, TST_DEST_ADR, node, channel);
 
         -- Wait for one clock cycle
-        clk_agent_wait_cycle(channel);
+        clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
 
         -- Read data
         ctu_read(data, TST_RDATA_ADR, node, channel);
@@ -4717,15 +4523,15 @@ package body feature_test_agent_pkg is
     begin
         info_m("Waiting till node: " & t_feature_node'image(node) &
                " is in state: " & t_ctu_frame_field'image(pc_state));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        --disable_mem_bus_master_reporting(node, channel);
 
         ctu_get_curr_ff(read_state, node, channel);
         while (read_state /= pc_state) loop
-            clk_agent_wait_cycle(channel);
+            clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
             ctu_get_curr_ff(read_state, node, channel);
         end loop;
 
-        mem_bus_agent_enable_transaction_reporting(channel);
+        --enable_mem_bus_master_reporting(node, channel);
         info_m("Done");
     end procedure;
 
@@ -4739,15 +4545,15 @@ package body feature_test_agent_pkg is
     begin
         info_m("Waiting till node: " & t_feature_node'image(node) &
                " is NOT in state: " & t_ctu_frame_field'image(pc_state));
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
 
         ctu_get_curr_ff(read_state, node, channel);
         while (read_state = pc_state) loop
-            clk_agent_wait_cycle(channel);
+            clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
             ctu_get_curr_ff(read_state, node, channel);
         end loop;
 
-        mem_bus_agent_enable_transaction_reporting(channel);
+        enable_mem_bus_master_reporting(node, channel);
     end procedure;
 
 
@@ -4860,11 +4666,19 @@ package body feature_test_agent_pkg is
         variable node_i  : integer;
     begin
         if (node = DUT_NODE) then
-            node_i := 0;
+            if (skip_stuff_bits) then
+                node_i := C_COM_ID_DUT_NODE_RX_TRIG_NBS_DIO_AGENT;
+            else
+                node_i := C_COM_ID_DUT_NODE_RX_TRIG_WBS_DIO_AGENT;
+            end if;
         else
-            node_i := 1;
+            if (skip_stuff_bits) then
+                node_i := C_COM_ID_TEST_NODE_RX_TRIG_NBS_DIO_AGENT;
+            else
+                node_i := C_COM_ID_TEST_NODE_RX_TRIG_WBS_DIO_AGENT;
+            end if;
         end if;
-        test_probe_agent_wait_sample(channel, node_i, skip_stuff_bits);
+        dio_agent_wait_rising_edge(channel, node_i);
     end procedure;
 
 
@@ -4875,11 +4689,11 @@ package body feature_test_agent_pkg is
         variable node_i  : integer;
     begin
         if (node = DUT_NODE) then
-            node_i := 0;
+            node_i := C_COM_ID_DUT_NODE_TX_TRIG_DIO_AGENT;
         else
-            node_i := 1;
+            node_i := C_COM_ID_DUT_NODE_TX_TRIG_DIO_AGENT;
         end if;
-        test_probe_agent_wait_sync(channel, node_i);
+        dio_agent_wait_rising_edge(channel, node_i);
     end procedure;
 
 
@@ -4891,7 +4705,7 @@ package body feature_test_agent_pkg is
         variable data    : std_logic_vector(31 downto 0):= (OTHERS => '0');
         variable num_bufs : integer;
     begin
-        mem_bus_agent_disable_transaction_reporting(channel);
+        disable_mem_bus_master_reporting(node, channel);
         -- Some simulators incorrectly do range check on un-initialized
         -- argument in "ctu_get_txt_buf_cnt".
         num_bufs := 1;
@@ -4905,7 +4719,7 @@ package body feature_test_agent_pkg is
                 address := std_logic_vector(unsigned(address) + 4);
             end loop;
         end loop;
-        mem_bus_agent_enable_transaction_reporting(channel);
+        enable_mem_bus_master_reporting(node, channel);
     end procedure;
 
     procedure generate_rand_bit_time_cfg(
@@ -4991,8 +4805,8 @@ package body feature_test_agent_pkg is
     ) is
     begin
         -- Input delay is 2 clk_sys cycles
-        clk_agent_wait_cycle(channel);
-        clk_agent_wait_cycle(channel);
+        clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
+        clock_agent_wait_cycle(channel, C_COM_ID_CLK_AGENT);
     end procedure;
 
     procedure ctu_measure_bit_duration(

@@ -76,9 +76,8 @@
 --   17.01.2020   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
-
+library ctu_can_agents;
+context ctu_can_agents.ieee_context;
 
 package tb_reg_map_defs_pkg is
 

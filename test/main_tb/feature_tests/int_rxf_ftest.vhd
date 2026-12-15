@@ -99,12 +99,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_rxf_ftest is
     procedure int_rxf_ftest_exec(
@@ -178,19 +177,19 @@ package body int_rxf_ftest is
 
                 if ((not mask) and ena) then
                     wait for 20 ns;
-                    interrupt_agent_check_asserted(chn);
+                    check_irq('1', chn);
 
                     -- Disable and check output is low
                     int_ena.rx_buffer_full_int := false;
                     ctu_set_int_ena(int_ena, DUT_NODE, chn);
                     wait for 20 ns;
-                    interrupt_agent_check_not_asserted(chn);
+                    check_irq('0', chn);
 
                     -- Enable and check output is high again
                     int_ena.rx_buffer_full_int := true;
                     ctu_set_int_ena(int_ena, DUT_NODE, chn);
                     wait for 20 ns;
-                    interrupt_agent_check_asserted(chn);
+                    check_irq('1', chn);
 
                     -- Mask, and clear and check it was cleared
                     int_mask.rx_buffer_full_int := true;
@@ -201,10 +200,10 @@ package body int_rxf_ftest is
 
                     check_false_m(int_stat.rx_buffer_full_int,
                                   "RX Buffer Full Interrupt cleared!");
-                    interrupt_agent_check_not_asserted(chn);
+                    check_irq('0', chn);
 
                 else
-                    interrupt_agent_check_not_asserted(chn);
+                    check_irq('0', chn);
                 end if;
 
             end loop;

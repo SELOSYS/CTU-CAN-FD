@@ -87,12 +87,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.test_probe_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package scan_mode_ftest is
     procedure scan_mode_ftest_exec(
@@ -113,10 +112,10 @@ package body scan_mode_ftest is
         -- @1. Enable and disable DUT scan mode.
         -----------------------------------------------------------------------
         info_m("Step 1");
-        
-        test_probe_agent_configure_scan(true, chn, 0);
+
+        dio_agent_drive(chn, C_COM_ID_SCAN_MODE_DIO_AGENT, '1');
         wait for 100 ns;
-        test_probe_agent_configure_scan(false, chn, 0);
+        dio_agent_drive(chn, C_COM_ID_SCAN_MODE_DIO_AGENT, '0');
 
     end procedure;
 

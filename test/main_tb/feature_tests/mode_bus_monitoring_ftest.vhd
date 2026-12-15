@@ -111,12 +111,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 
 package mode_bus_monitoring_ftest is
@@ -249,12 +248,12 @@ package body mode_bus_monitoring_ftest is
         ctu_get_status(status, DUT_NODE, chn);
         check_m(status.error_transmission, "Error frame transmitted!");
 
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
         while (status.error_transmission) loop
             check_can_tx(RECESSIVE, DUT_NODE, "Dominant Error flag transmitted!", chn);
             ctu_get_status(status, DUT_NODE, chn);
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         ctu_wait_bus_idle(TEST_NODE, chn);
         ctu_wait_bus_idle(DUT_NODE, chn);

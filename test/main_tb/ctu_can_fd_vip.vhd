@@ -77,52 +77,24 @@
 --    26.1.2021   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
+
 context ctu_can_fd_tb.tb_common_context;
-context ctu_can_fd_tb.tb_agents_context;
 context ctu_can_fd_tb.rtl_context;
 
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
+use ctu_can_fd_tb.reference_test_agent_pkg.all;
+use ctu_can_fd_tb.func_cov_agent_pkg.all;
 
 entity ctu_can_fd_vip is
     generic(
         -- Test details
-        test_name               : string;
         test_type               : string;
         func_cov_en             : boolean;
 
         -- DUT configuration
-        G_RX_BUF_SIZE          : natural;
-        G_TXT_BUF_COUNT        : natural range 2 to 8 := 8;
-
-        -- DUT Clock period
-        cfg_sys_clk_period      : string;
-
-        -- Finish on report Error
-        finish_on_error         : natural;
-
-        -- Bit timing cofnig used in; compliance tests
-        cfg_brp                 : natural;
-        cfg_prop                : natural;
-        cfg_ph_1                : natural;
-        cfg_ph_2                : natural;
-        cfg_sjw                 : natural;
-        cfg_brp_fd              : natural;
-        cfg_prop_fd             : natural;
-        cfg_ph_1_fd             : natural;
-        cfg_ph_2_fd             : natural;
-        cfg_sjw_fd              : natural;
-
-        -- Secondary sample point config
-        cfg_ssp_src             : natural;
-        cfg_ssp_offset          : natural;
-
-        -- Seed
-        seed                    : natural := 0;
-
-        -- Reference test iterations
-        reference_iterations    : natural range 1 to 1000 := 1000
+        G_RX_BUF_SIZE           : natural;
+        G_TXT_BUF_COUNT         : natural range 2 to 8 := 8
     );
     port(
         -- Test control
@@ -135,7 +107,7 @@ entity ctu_can_fd_vip is
         rst_n               : out std_logic;
 
         -- DFT support
-        scan_enable         : out   std_logic;
+        scan_mode           : out   std_logic;
 
         write_data          : out   std_logic_vector(31 DOWNTO 0);
         read_data           : in    std_logic_vector(31 DOWNTO 0);
@@ -150,7 +122,10 @@ entity ctu_can_fd_vip is
         can_tx              : in    std_logic;
         can_rx              : out   std_logic;
 
-        test_probe          : in    t_ctu_can_fd_test_probe;
+        tp_rx_trigger_nbs   : in    std_logic;
+        tp_rx_trigger_wbs   : in    std_logic;
+        tp_tx_trigger       : in    std_logic;
+
         timestamp           : out   std_logic_vector(63 DOWNTO 0)
     );
 end entity;
@@ -158,140 +133,75 @@ end entity;
 
 architecture behav of ctu_can_fd_vip is
 
-    signal clk_sys_i            : std_logic;
-    signal clk_sys_clock_agent  : std_logic;
+    -- Clocking and reset
+    signal clk_sys_i                            : std_logic;
+    signal clk_sys_clock_agent                  : std_logic;
+    signal rst_n_i                              : std_logic;
+
+    -- Helper buses for feature test Test node
+    signal test_node_mbs_write_data             : std_logic_vector(31 downto 0);
+    signal test_node_mbs_read_data              : std_logic_vector(31 downto 0);
+    signal test_node_mbs_adress                 : std_logic_vector(15 downto 0);
+    signal test_node_mbs_scs                    : std_logic;
+    signal test_node_mbs_srd                    : std_logic;
+    signal test_node_mbs_swr                    : std_logic;
+    signal test_node_mbs_sbe                    : std_logic_vector(3 downto 0);
 
     -- RX signals on CAN bus, as driven by various agents.
     -- TX signal is unique (driven by DUT)
-    signal can_rx_compliance_agent  : std_logic := '1';
-    signal can_rx_feature_agent     : std_logic := '1';
+    signal can_rx_compliance_agent              : std_logic := '1';
+    signal can_rx_feature_agent                 : std_logic := '1';
 
-    ---------------------------------------------------------------------------
-    -- Internal chip selects:
-    --  0 - DUT - out of VIP
-    --  1 - Test node of feature tests
-    ---------------------------------------------------------------------------
-    signal scs_i                    : std_logic_vector(1 downto 0);
-    signal scs_i_reg                : std_logic_vector(1 downto 0);
+    -- Internal signals of DIO agents
+    signal dut_irq_i                            : std_logic;
+    signal dut_rx_trigger_nbs_i                 : std_logic;
+    signal dut_rx_trigger_wbs_i                 : std_logic;
+    signal dut_tx_trigger_i                     : std_logic;
 
-    signal read_data_test_node      : std_logic_vector(31 downto 0);
-    signal read_data_muxed          : std_logic_vector(31 downto 0);
-
-    signal rst_n_i                  : std_logic;
-
+    signal test_node_tp_rx_trigger_nbs_i        : std_logic;
+    signal test_node_tp_rx_trigger_wbs_i        : std_logic;
+    signal test_node_tp_tx_trigger_i            : std_logic;
 
     -- PLI interface for communication with compliance test library
-    signal pli_clk                 : std_logic;
-    signal pli_req                 : std_logic;
-    signal pli_ack                 : std_logic := '0';
-    signal pli_cmd                 : std_logic_vector(7 downto 0);
-    signal pli_dest                : std_logic_vector(7 downto 0);
-    signal pli_data_in             : std_logic_vector(63 downto 0);
-    signal pli_data_in_2           : std_logic_vector(63 downto 0);
-    signal pli_str_buf_in          : std_logic_vector(511 downto 0);
-    signal pli_data_out            : std_logic_vector(63 downto 0);
+    signal pli_clk                              : std_logic;
+    signal pli_req                              : std_logic;
+    signal pli_ack                              : std_logic := '0';
+    signal pli_cmd                              : std_logic_vector(7 downto 0);
+    signal pli_dest                             : std_logic_vector(7 downto 0);
+    signal pli_data_in                          : std_logic_vector(63 downto 0);
+    signal pli_data_in_2                        : std_logic_vector(63 downto 0);
+    signal pli_str_buf_in                       : std_logic_vector(511 downto 0);
+    signal pli_data_out                         : std_logic_vector(63 downto 0);
 
     -- PLI interface for giving test control to compliance test library
-    signal pli_control_req         : std_logic := '0';
-    signal pli_control_gnt         : std_logic;
+    signal pli_control_req                      : std_logic := '0';
+    signal pli_control_gnt                      : std_logic;
 
-    signal pli_test_name_array     : std_logic_vector((test_name'length * 8) - 1 downto 0)
-        := (OTHERS => '0');
+    signal pli_test_name_array                  : std_logic_vector(511 downto 0) := (OTHERS => '0');
 
-    -- Test probe of Test node in feature tests
-    signal test_node_test_probe    : t_ctu_can_fd_test_probe;
-
-    -- DFT control for test node
-    signal test_node_scan_enable   : std_logic;
+    signal test_node_tp_rx_trigger_nbs          : std_logic;
+    signal test_node_tp_rx_trigger_wbs          : std_logic;
+    signal test_node_tp_tx_trigger              : std_logic;
 
 begin
 
     ---------------------------------------------------------------------------
-    -- Reset agent - Asserts reset
     ---------------------------------------------------------------------------
-    i_reset_agent : reset_agent
-    port map (
-        reset   => rst_n_i
-    );
+    -- Testbench control
+    ---------------------------------------------------------------------------
+    ---------------------------------------------------------------------------
 
     ---------------------------------------------------------------------------
-    -- Clock agent - Generates clock
-    ---------------------------------------------------------------------------
-    i_clk_gen_agent : clk_gen_agent
-    port map(
-        clock_out  => clk_sys_clock_agent,
-        clock_in   => clk_sys_i
-    );
-
-    ---------------------------------------------------------------------------
-    -- Memory bus agent - Executes memory accesses
-    ---------------------------------------------------------------------------
-    i_mem_bus_agent : mem_bus_agent
-    generic map(
-        G_ACCESS_FIFO_DEPTH => 32,
-        G_NUM_SLAVES => 2
-    )
-    port map(
-        clk             => clk_sys_i,
-        scs             => scs_i,
-        swr             => swr,
-        srd             => srd,
-        sbe             => sbe,
-        write_data      => write_data,
-        read_data       => read_data_muxed,
-        address         => adress
-    );
-
-    ---------------------------------------------------------------------------
-    -- Interrupt agent - Checks interrupt pin
-    ---------------------------------------------------------------------------
-    i_interrupt_agent : interrupt_agent
-    port map(
-        irq   => irq
-    );
-
-    ---------------------------------------------------------------------------
-    -- Timestamp agent - generates timestamp for DUT
-    ---------------------------------------------------------------------------
-    i_timestamp_agent : timestamp_agent
-    port map(
-        clk_sys         => clk_sys_i,
-        timestamp       => timestamp
-    );
-
-    ---------------------------------------------------------------------------
-    -- Test probe agent - allows peeking signals brought to test-probe.
-    ---------------------------------------------------------------------------
-    i_test_probe_agent : test_probe_agent
-    port map(
-        dut_test_probe       => test_probe,
-        test_node_test_probe => test_node_test_probe,
-
-        dut_scan_enable      => scan_enable,
-        test_node_scan_enable=> test_node_scan_enable
-    );
-
-    ---------------------------------------------------------------------------
-    -- Test controller agent - controls simulation
+    -- Test controller agent - Controls test execution
     ---------------------------------------------------------------------------
     i_test_controller_agent : test_controller_agent
-    generic map(
-        test_name               => test_name,
-        test_type               => test_type,
-        seed                    => seed,
+    generic map (
+        G_COM_ID                            => C_COM_ID_TEST_CONTROLLER_AGENT,
 
-        -- DUT configuration
-        cfg_sys_clk_period      => cfg_sys_clk_period,
-        cfg_brp                 => cfg_brp,
-        cfg_prop                => cfg_prop,
-        cfg_ph_1                => cfg_ph_1,
-        cfg_ph_2                => cfg_ph_2,
-        cfg_sjw                 => cfg_sjw,
-        cfg_brp_fd              => cfg_brp_fd,
-        cfg_prop_fd             => cfg_prop_fd,
-        cfg_ph_1_fd             => cfg_ph_1_fd,
-        cfg_ph_2_fd             => cfg_ph_2_fd,
-        cfg_sjw_fd              => cfg_sjw_fd
+        G_RESET_AGENT_PLI_COM_ID            => C_COM_ID_RESET_AGENT,
+        G_CLOCK_AGENT_PLI_COM_ID            => C_COM_ID_CLK_AGENT,
+        G_MEM_BUS_MASTER_AGENT_PLI_COM_ID   => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT,
+        G_CAN_AGENT_PLI_COM_ID              => C_COM_ID_CAN_AGENT
     )
     port map(
         -- Test control interface (to VIP top)
@@ -309,10 +219,130 @@ begin
         pli_data_in_2           => pli_data_in_2,
         pli_str_buf_in          => pli_str_buf_in,
         pli_data_out            => pli_data_out,
+        pli_test_name_array     => pli_test_name_array,
 
         -- PLI interface for giving test control to compliance test library
         pli_control_req         => pli_control_req,
         pli_control_gnt         => pli_control_gnt
+    );
+
+    ---------------------------------------------------------------------------
+    ---------------------------------------------------------------------------
+    -- DUT connections
+    ---------------------------------------------------------------------------
+    ---------------------------------------------------------------------------
+
+    ---------------------------------------------------------------------------
+    -- Reset agent - Asserts reset
+    ---------------------------------------------------------------------------
+    i_reset_agent : reset_agent
+    generic map (
+        G_COM_ID    => C_COM_ID_RESET_AGENT
+    )
+    port map (
+        reset       => rst_n_i
+    );
+
+    ---------------------------------------------------------------------------
+    -- Clock agent - Generates SYS clock
+    ---------------------------------------------------------------------------
+    i_clock_agent : clock_agent
+    generic map (
+        G_COM_ID    => C_COM_ID_CLK_AGENT
+    )
+    port map(
+        clock_out   => clk_sys_clock_agent,
+        clock_in    => clk_sys_i
+    );
+
+    ---------------------------------------------------------------------------
+    -- DIO agent - scan_mode pin
+    ---------------------------------------------------------------------------
+    i_scan_mode_dio_agent : dio_agent
+    generic map(
+        G_COM_ID    => C_COM_ID_SCAN_MODE_DIO_AGENT
+    )
+    port map(
+        dio         => scan_mode
+    );
+
+    ---------------------------------------------------------------------------
+    -- DIO agent - irq pin
+    ---------------------------------------------------------------------------
+    i_irq_dio_agent : dio_agent
+    generic map(
+        G_COM_ID    => C_COM_ID_IRQ_DIO_AGENT
+    )
+    port map(
+        dio         => dut_irq_i
+    );
+    dut_irq_i <= irq;
+
+    ---------------------------------------------------------------------------
+    -- DIO agent - RX trigger NBS
+    ---------------------------------------------------------------------------
+    i_rx_trigger_nbs_agent : dio_agent
+    generic map(
+        G_COM_ID    => C_COM_ID_DUT_NODE_RX_TRIG_NBS_DIO_AGENT
+    )
+    port map(
+        dio         => dut_rx_trigger_nbs_i
+    );
+    dut_rx_trigger_nbs_i <= tp_rx_trigger_nbs;
+
+    ---------------------------------------------------------------------------
+    -- DIO agent - RX trigger WBS
+    ---------------------------------------------------------------------------
+    i_rx_trigger_wbs_agent : dio_agent
+    generic map(
+        G_COM_ID    => C_COM_ID_DUT_NODE_RX_TRIG_WBS_DIO_AGENT
+    )
+    port map(
+        dio         => dut_rx_trigger_wbs_i
+    );
+    dut_rx_trigger_wbs_i <= tp_rx_trigger_wbs;
+
+    ---------------------------------------------------------------------------
+    -- DIO agent - TX trigger
+    ---------------------------------------------------------------------------
+    i_tx_trigger_agent : dio_agent
+    generic map(
+        G_COM_ID    => C_COM_ID_DUT_NODE_TX_TRIG_DIO_AGENT
+    )
+    port map(
+        dio         => dut_tx_trigger_i
+    );
+    dut_tx_trigger_i <= tp_tx_trigger;
+
+    ---------------------------------------------------------------------------
+    -- Timestamp agent - generates timestamp for DUT
+    ---------------------------------------------------------------------------
+    i_timestamp_agent : timestamp_agent
+    generic map (
+        G_COM_ID    => C_COM_ID_TIMESTAMP_AGENT
+    )
+    port map(
+        clk_sys     => clk_sys_i,
+        timestamp   => timestamp
+    );
+
+    ---------------------------------------------------------------------------
+    -- Memory bus master agent - Drive transfers to DUT
+    ---------------------------------------------------------------------------
+    i_mem_bus_master_agent : mem_bus_master_agent
+    generic map (
+        G_COM_ID            => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT,
+        G_ACCESS_FIFO_DEPTH => 32
+    )
+    port map(
+        clk             => clk_sys_i,
+        scs             => scs,
+        swr             => swr,
+        srd             => srd,
+        sbe             => sbe,
+        write_data      => write_data,
+        read_data       => read_data,
+        address         => adress
     );
 
 
@@ -323,13 +353,121 @@ begin
     ---------------------------------------------------------------------------
 
     ---------------------------------------------------------------------------
+    -- Feature test agent. Used only by feature tests.
+    ---------------------------------------------------------------------------
+    g_feature_test_agent : if (test_type = "feature") generate
+
+        -----------------------------------------------------------------------
+        -- Memory bus master agent - Drivers transfers onto TEST NODE
+        -----------------------------------------------------------------------
+        i_test_node_mem_bus_master_agent : mem_bus_master_agent
+        generic map(
+            G_COM_ID            => C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT,
+            G_ACCESS_FIFO_DEPTH => C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT
+        )
+        port map(
+            clk                 => clk_sys_i,
+
+            scs                 => test_node_mbs_scs,
+            swr                 => test_node_mbs_swr,
+            srd                 => test_node_mbs_srd,
+            sbe                 => test_node_mbs_sbe,
+            write_data          => test_node_mbs_write_data,
+            read_data           => test_node_mbs_read_data,
+            address             => test_node_mbs_adress
+        );
+
+        ---------------------------------------------------------------------------
+        -- DIO agent - RX trigger NBS
+        ---------------------------------------------------------------------------
+        i_rx_trigger_nbs_agent : dio_agent
+        generic map(
+            G_COM_ID    => C_COM_ID_TEST_NODE_RX_TRIG_NBS_DIO_AGENT
+        )
+        port map(
+            dio         => test_node_tp_rx_trigger_nbs_i
+        );
+        test_node_tp_rx_trigger_nbs_i <= test_node_tp_rx_trigger_nbs;
+
+        ---------------------------------------------------------------------------
+        -- DIO agent - RX trigger WBS
+        ---------------------------------------------------------------------------
+        i_rx_trigger_wbs_agent : dio_agent
+        generic map(
+            G_COM_ID    => C_COM_ID_TEST_NODE_RX_TRIG_WBS_DIO_AGENT
+        )
+        port map(
+            dio         => test_node_tp_rx_trigger_wbs_i
+        );
+        test_node_tp_rx_trigger_wbs_i <= test_node_tp_rx_trigger_wbs;
+
+        ---------------------------------------------------------------------------
+        -- DIO agent - TX trigger
+        ---------------------------------------------------------------------------
+        i_tx_trigger_agent : dio_agent
+        generic map(
+            G_COM_ID    => C_COM_ID_TEST_NODE_TX_TRIG_DIO_AGENT
+        )
+        port map(
+            dio         => test_node_tp_tx_trigger
+        );
+        test_node_tp_tx_trigger_i <= test_node_tp_tx_trigger;
+
+        -----------------------------------------------------------------------
+        -- Feature test agent - Contains TEST_NODE and simple bus model
+        -----------------------------------------------------------------------
+        i_feature_test_agent : feature_test_agent
+        generic map(
+            G_COM_ID                    => C_COM_ID_FEATURE_TEST_AGENT,
+
+            G_DUT_NAME                  => C_FEATURE_DUT_NAME
+        )
+        port map (
+            -- Test node connections
+            clk_sys                     => clk_sys_i,
+            clk_can                     => '0',
+            rst_n                       => rst_n_i,
+
+            mbs_write_data              => test_node_mbs_write_data,
+            mbs_read_data               => test_node_mbs_read_data,
+            mbs_adress                  => test_node_mbs_adress,
+            mbs_scs                     => test_node_mbs_scs,
+            mbs_srd                     => test_node_mbs_srd,
+            mbs_swr                     => test_node_mbs_swr,
+            mbs_sbe                     => test_node_mbs_sbe,
+
+            mbm_read_data               => (others => '0'),
+            mbm_write_data              => open,
+            mbm_adress                  => open,
+            mbm_scs                     => open,
+            mbm_srd                     => open,
+            mbm_swr                     => open,
+            mbm_sbe                     => open,
+            mbm_wait_request            => '0',
+            mbm_read_data_valid         => '0',
+            mbm_response                => (others => '0'),
+            mbm_write_response_valid    => '0',
+
+            -- CAN bus from/to DUT
+            dut_can_tx                  => can_tx,
+            dut_can_rx                  => can_rx_feature_agent,
+
+            test_node_tp_rx_trigger_nbs => test_node_tp_rx_trigger_nbs,
+            test_node_tp_rx_trigger_wbs => test_node_tp_rx_trigger_wbs,
+            test_node_tp_tx_trigger     => test_node_tp_tx_trigger
+        );
+    end generate;
+
+    ---------------------------------------------------------------------------
     -- Compliance tests agent (CAN agent of ISO compliance library).
     --
     -- Used by compliance tests and reference tests.
     ---------------------------------------------------------------------------
     g_can_agent : if (test_type = "compliance" or test_type = "reference") generate
+
         i_compliance_agent : can_agent
         generic map(
+            G_COM_ID                => C_COM_ID_CAN_AGENT,
             G_DRIVER_FIFO_DEPTH     => 2048,
             G_MONITOR_FIFO_DEPTH    => 2048
         )
@@ -337,65 +475,13 @@ begin
             can_tx   => can_tx,
             can_rx   => can_rx_compliance_agent
         );
-    end generate;
 
-    ---------------------------------------------------------------------------
-    -- Feature test agent. Used only by feature tests.
-    ---------------------------------------------------------------------------
-    g_feature_test_agent : if (test_type = "feature") generate
-        i_feature_test_agent : feature_test_agent
-        generic map(
-            -- Test details
-            test_name           => test_name,
-            test_type           => test_type,
-
-            -- DUT configuration
-            cfg_sys_clk_period  => cfg_sys_clk_period,
-
-            cfg_brp             => cfg_brp,
-            cfg_prop            => cfg_prop,
-            cfg_ph_1            => cfg_ph_1,
-            cfg_ph_2            => cfg_ph_2,
-            cfg_sjw             => cfg_sjw,
-            cfg_brp_fd          => cfg_brp_fd,
-            cfg_prop_fd         => cfg_prop_fd,
-            cfg_ph_1_fd         => cfg_ph_1_fd,
-            cfg_ph_2_fd         => cfg_ph_2_fd,
-            cfg_sjw_fd          => cfg_sjw_fd,
-            cfg_ssp_src         => cfg_ssp_src,
-            cfg_ssp_offset      => cfg_ssp_offset
-        )
-        port map (
-            -- Test node connections
-            clk_sys             => clk_sys_i,
-            rst_n               => rst_n_i,
-
-            write_data          => write_data,
-            read_data           => read_data_test_node,
-            adress              => adress,
-            scs                 => scs_i(1),
-            srd                 => srd,
-            swr                 => swr,
-            sbe                 => sbe,
-
-            -- CAN bus from/to DUT
-            dut_can_tx          => can_tx,
-            dut_can_rx          => can_rx_feature_agent,
-
-            test_node_test_probe  => test_node_test_probe,
-            test_node_scan_enable => test_node_scan_enable
-        );
     end generate;
 
     ---------------------------------------------------------------------------
     -- Reference test agent
     ---------------------------------------------------------------------------
-    i_reference_test_agent : reference_test_agent
-    generic map(
-        test_name            => test_name,
-        test_type            => test_type,
-        reference_iterations => reference_iterations
-    );
+    i_reference_test_agent : reference_test_agent;
 
     ---------------------------------------------------------------------------
     -- Functional coverage agent
@@ -430,31 +516,6 @@ begin
     -- drive high, therfore they dont affect the bus!
     ---------------------------------------------------------------------------
     can_rx <= can_rx_compliance_agent AND can_rx_feature_agent;
-
-    ---------------------------------------------------------------------------
-    -- DUT Memory bus routing
-    ---------------------------------------------------------------------------
-    scs <= scs_i(0);
-
-    p_scs_reg : process(ALL)
-    begin
-        if (rising_edge(clk_sys_i)) then
-            scs_i_reg <= scs_i;
-        end if;
-    end process;
-
-    read_data_muxed <= read_data when (scs_i_reg(0) = '1') else
-                       read_data_test_node when (scs_i_reg(1) = '1') else
-                       (OTHERS => '0');
-
-    ---------------------------------------------------------------------------
-    -- Write test name from generic to PLI interface signal
-    ---------------------------------------------------------------------------
-    p_test : process
-    begin
-        pli_str_to_logic_vector(test_name, pli_test_name_array);
-        wait;
-    end process;
 
     ---------------------------------------------------------------------------
     -- Test specific deposits
@@ -502,19 +563,6 @@ begin
             end if;
 
         end if;
-    end process;
-
-    ---------------------------------------------------------------------------
-    -- Propagate finish config
-    ---------------------------------------------------------------------------
-    p_finish_on_error : process
-    begin
-        if (finish_on_error > 0) then
-            finish_on_error_i.set(true);
-        else
-            finish_on_error_i.set(false);
-        end if;
-        wait;
     end process;
 
     ---------------------------------------------------------------------------

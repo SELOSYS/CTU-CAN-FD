@@ -38,9 +38,6 @@ seed_generic: seed
 elab_options:
     vcs: "+warn=noDUP_PARM_ASSGN"
 
-generics:
-    finish_on_error: 0
-
 targets:
 
     rtl_ctu_can_fd:
@@ -48,11 +45,23 @@ targets:
         source_list_files:
             - src/slf_rtl.yml
 
+    tb_agents_simple:
+        top_entity: NONE
+        source_list_files:
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents_deps_simple.yml
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents.yml
+
+    tb_agents_vunit:
+        top_entity: NONE
+        source_list_files:
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents_deps_vunit.yml
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents.yml
     # RTL DUT + Vunit TB
     tb_ctu_can_fd_rtl_vunit:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_vunit.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_vunit.yml
@@ -62,6 +71,7 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_simple
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_simple.yml

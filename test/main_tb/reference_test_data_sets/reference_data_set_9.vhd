@@ -67,10 +67,11 @@
 --
 --------------------------------------------------------------------------------
 
+library ieee;
+use ieee.std_logic_1164.all;
+
 library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 use ctu_can_fd_tb.reference_test_agent_pkg.all;
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
 
 package reference_data_set_9 is
 

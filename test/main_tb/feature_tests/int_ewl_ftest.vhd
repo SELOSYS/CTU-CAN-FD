@@ -121,12 +121,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_ewl_ftest is
     procedure int_ewl_ftest_exec(
@@ -178,7 +177,7 @@ package body int_ewl_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.error_warning_int,
                 "EWL Interrupt set when RX Error counter >= EWL!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @3. Disable EWL Interrupt and check INT pin goes low. Enable EWL 
@@ -189,12 +188,12 @@ package body int_ewl_ftest is
         int_ena.error_warning_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         int_ena.error_warning_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @4. Clear EWL Interrupt and check it not set. Set TX Error
@@ -216,7 +215,7 @@ package body int_ewl_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.error_warning_int,
             "EWL Interrupt set when TX Error counter < EWL!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
         
         int_stat.error_warning_int := true;
         ctu_clr_int_status(int_stat, DUT_NODE, chn);
@@ -236,7 +235,7 @@ package body int_ewl_ftest is
 
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.error_warning_int, "EWL Interrupt set when TX Error counter >= EWL!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @6. Disable EWL Interrupt and check INT pin goes low. Enable EWL 
@@ -247,12 +246,12 @@ package body int_ewl_ftest is
         int_ena.error_warning_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         int_ena.error_warning_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @7. Clear EWL Interrupt. Check that EWL Interrupt is not set. Set RX
@@ -274,7 +273,7 @@ package body int_ewl_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.error_warning_int,
             "EWL Interrupt set when RX Error counter < EWL!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         int_stat.error_warning_int := true;
         ctu_clr_int_status(int_stat, DUT_NODE, chn);
@@ -296,7 +295,7 @@ package body int_ewl_ftest is
 
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.error_warning_int, "EWL Interrupt not set when masked!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         -----------------------------------------------------------------------
         -- @9. Disable EWL Interrupt and check it was disabled. Enable EWL 

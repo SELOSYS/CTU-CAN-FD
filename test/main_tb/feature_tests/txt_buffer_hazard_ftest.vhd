@@ -77,9 +77,9 @@
 --  @1. When Lock command is issued on Protocol control at the same time as
 --      Set Abort command, Lock command will have priority.
 --  @2. TXT Buffer will never end up Aborted when Protocol control succesfully
---      locks TXT Buffer for transmission! 
+--      locks TXT Buffer for transmission!
 --
--- @Test sequence:  
+-- @Test sequence:
 --  @1. Insert frame to TXT Buffer
 --  @2. Mark the buffer as ready and wait for incrementing time.
 --  @3. Send set_abort command.
@@ -87,7 +87,7 @@
 --  @5. If the buffer is "Aborted", check that no transmission is in progress
 --      (via STATUS), throw an error if not. If this happend, it would mean
 --      CTU CAN FD would be transmitting from Aborted buffer which is hazard!
---  @6. If the buffer is "Abort in progress" check that transmission is 
+--  @6. If the buffer is "Abort in progress" check that transmission is
 --      in progress and wait till its end. Throw an error if not.
 --  @7. If buffer is in any other state, throw an error. Set Abort command should
 --      not be missed by HW!
@@ -99,12 +99,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package txt_buffer_hazard_ftest is
     procedure txt_buffer_hazard_ftest_exec(
@@ -121,53 +120,53 @@ package body txt_buffer_hazard_ftest is
         variable can_frame          :       t_ctu_frame;
         variable command            :       t_ctu_command := t_ctu_command_rst_val;
         variable status             :       t_ctu_status;
-	    variable txt_buf_state	    :	    t_ctu_txt_buff_state;	
+	    variable txt_buf_state	    :	    t_ctu_txt_buff_state;
     begin
         -- Generate CAN frame
         generate_can_frame(can_frame);
-    
+
         -- Insert the frame for transmittion
         ctu_put_tx_frame(can_frame, 1, DUT_NODE, chn);
-    
+
         -- Repeat test several times
         for i in 1 to 150 loop
-    
+
             -- Give "Set ready" command to the buffer
             ctu_give_txt_cmd(buf_set_ready, 1, DUT_NODE, chn);
-    
+
             -- Wait for some clock cycles before sending abort command.
             for j in 0 to i loop
-                clk_agent_wait_cycle(chn);
+                clock_agent_wait_cycle(chn, C_COM_ID_CLK_AGENT);
             end loop;
-    
+
             -- Give "Set abort" command to the buffer
             ctu_give_txt_cmd(buf_set_abort, 1, DUT_NODE, chn);
-    
+
             -- Wait for some clock cycles before reading buffer and controller state
             for j in 0 to 20 loop
-                clk_agent_wait_cycle(chn);
+                clock_agent_wait_cycle(chn, C_COM_ID_CLK_AGENT);
             end loop;
-    
+
             -- Read "TXT Buffer state"
             ctu_get_txt_buf_state(1, txt_buf_state, DUT_NODE, chn);
-    
+
             -- Read status of CTU CAN FD controller.
             ctu_get_status(status, DUT_NODE, chn);
-    
+
             -- Is controller transmitting?
             if (status.transmitter) then
                 -- Is also TXT buffer in transmitting state? Or if set_abort command
-                -- comes just at the time when the core LOCKs the buffer, it goes to 
+                -- comes just at the time when the core LOCKs the buffer, it goes to
                 -- "Abort in Progress".
-                if (txt_buf_state = buf_tx_progress) or 
+                if (txt_buf_state = buf_tx_progress) or
                     (txt_buf_state = buf_ab_progress) then
                     -- Everything is ok
-                    info_m("Transmitting: Both TXT buffer and controller " & 
+                    info_m("Transmitting: Both TXT buffer and controller " &
                          "in consistence state." & " [" & to_string(i) & "]");
-             
-                    -- Wait until bus is idle 
+
+                    -- Wait until bus is idle
                     ctu_wait_bus_idle(DUT_NODE, chn);
-    
+
                     -- Is the unit now in idle since it is after transmittion already?
                     ctu_get_status(status, DUT_NODE, chn);
                     check_m(status.bus_status, "Unit is not Idle!");
@@ -177,16 +176,16 @@ package body txt_buffer_hazard_ftest is
                             "buffer=" & to_string(txt_buf_state) &
                             " [" & to_string(i) & "]");
                 end if;
-            else 
+            else
                 -- Is also TXT buffer in aborted state?
                 if (txt_buf_state = buf_aborted) then
                     -- Everything is ok
                     info_m("Both TXT buffer and controller in aborted state" &
-                         " [" & to_string(i) & "]");		 
+                         " [" & to_string(i) & "]");
                 else
                     -- Inconsistency happened
                    error_m("Inconsistence: CAN controller transmitter=FALSE, TXT " &
-                           "buffer=" & to_string(txt_buf_state) & 
+                           "buffer=" & to_string(txt_buf_state) &
                            " [" & to_string(i) & "]");
                 end if;
             end if;

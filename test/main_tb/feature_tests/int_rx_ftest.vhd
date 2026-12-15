@@ -117,12 +117,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_rx_ftest is
     procedure int_rx_ftest_exec(
@@ -197,18 +196,18 @@ package body int_rx_ftest is
         -----------------------------------------------------------------------
         info_m("Step 4: Check INT pin toggles");
 
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
         int_ena.receive_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
         
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
         
         int_ena.receive_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
         
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         --  @5. Clear RX Interrupt, check it is cleared and INT pin goes low.
@@ -220,7 +219,7 @@ package body int_rx_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         
         check_false_m(int_mask.receive_int, "RX Interrupt status should be 0!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
         
         -----------------------------------------------------------------------
         --  @6. Send Frame by Test node. Force bus level during ACK to recessive, 
@@ -244,7 +243,7 @@ package body int_rx_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         
         check_false_m(int_stat.receive_int, "RX Interrupt status should be 0!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         -----------------------------------------------------------------------
         --  @7. Mask RX Interrupt. Send frame by Test node. Check that after
@@ -266,7 +265,7 @@ package body int_rx_ftest is
 
         ctu_get_int_status(int_stat, DUT_NODE, chn);        
         check_false_m(int_stat.receive_int, "RX Interrupt status should be 0!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         -----------------------------------------------------------------------
         --  @8. Unmask RX Interrupt. Send frame by Test node. Check that after 
@@ -288,7 +287,7 @@ package body int_rx_ftest is
 
         ctu_get_int_status(int_stat, DUT_NODE, chn);        
         check_m(int_stat.receive_int, "RX Interrupt status should be 1!");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
         
         -----------------------------------------------------------------------
         --  @9. Disable RX Interrupt, check that RX interrupt was disabled.
@@ -363,7 +362,7 @@ package body int_rx_ftest is
         
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.receive_int, "RX Interrupt should not be set after TX!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
         
         info_m("Finished RX interrupt test");
 

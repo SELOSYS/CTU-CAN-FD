@@ -95,12 +95,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package ssp_7_bits_flying_ftest is
     procedure ssp_7_bits_flying_ftest_exec(
@@ -160,7 +159,7 @@ package body ssp_7_bits_flying_ftest is
 
         -- Data bit timing is: 3+2+1+1=7 cycles per bit. 8 bit times delay
         -- will be 7 * 8 = 56 cycles.
-        clk_agent_get_period(chn, clk_period);
+        clock_agent_get_period(chn, C_COM_ID_CLK_AGENT, clk_period);
         trv_delay := 49 * clk_period;
         set_transceiver_delay(trv_delay, DUT_NODE, chn);
 

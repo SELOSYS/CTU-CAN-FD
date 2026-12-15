@@ -80,15 +80,40 @@
 
 context tb_common_context is
 
-    Library ctu_can_fd_tb;
-    use ctu_can_fd_tb.tb_report_pkg.all;
-    use ctu_can_fd_tb.tb_communication_pkg.all;
-    use ctu_can_fd_tb.tb_prot_types_pkg.all;
-    use ctu_can_fd_tb.tb_shared_vars_pkg.all;
-    use ctu_can_fd_tb.tb_random_pkg.all;
-    use ctu_can_fd_tb.tb_pli_conversion_pkg.all;
+    library ieee;
+    -- TODO: If simulator supports this, these can be included from "ieee_context"
+    --       in agents submodule!
+    use ieee.std_logic_1164.all;
+    use ieee.numeric_std.ALL;
+    use ieee.math_real.ALL;
+    use ieee.std_logic_textio.all;
+
+    -- Should be available in VHDL 2008 by default !!
+    use std.textio.all;
+
+    library ctu_can_agents;
+    -- TODO: If simulator supports this, these can be included from "agents_deps_context"
+    use ctu_can_agents.tb_report_pkg.all;
+    use ctu_can_agents.tb_random_pkg.all;
+    use ctu_can_agents.tb_types_pkg.all;
+    use ctu_can_agents.tb_communication_pkg.all;
+    use ctu_can_agents.tb_helpers_pkg.all;
+    use ctu_can_agents.tb_shared_vars_pkg.all;
+
+    library ctu_can_agents;
+    use ctu_can_agents.can_agent_pkg.all;
+    use ctu_can_agents.clock_agent_pkg.all;
+    use ctu_can_agents.dio_agent_pkg.all;
+    use ctu_can_agents.feature_test_agent_pkg.all;
+    use ctu_can_agents.mem_bus_master_agent_pkg.all;
+    use ctu_can_agents.mem_bus_slave_agent_pkg.all;
+    use ctu_can_agents.mem_model_pkg.all;
+    use ctu_can_agents.reset_agent_pkg.all;
+    use ctu_can_agents.test_controller_agent_pkg.all;
+    use ctu_can_agents.timestamp_agent_pkg.all;
 
     use ctu_can_fd_tb.tb_reg_map_defs_pkg.all;
     use ctu_can_fd_tb.can_fd_tb_register_map.all;
+    use ctu_can_fd_tb.tb_force_pkg.all;
 
 end context;

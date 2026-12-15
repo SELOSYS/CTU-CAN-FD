@@ -86,11 +86,13 @@
 --    09.4.2021   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
-context ctu_can_fd_tb.tb_agents_context;
+
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.reference_test_agent_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 use ctu_can_fd_tb.reference_data_set_1.all;
 use ctu_can_fd_tb.reference_data_set_2.all;
@@ -103,15 +105,7 @@ use ctu_can_fd_tb.reference_data_set_8.all;
 use ctu_can_fd_tb.reference_data_set_9.all;
 use ctu_can_fd_tb.reference_data_set_10.all;
 
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
-
 entity reference_test_agent is
-    generic(
-        -- Test details
-        test_name               : string;
-        test_type               : string;
-        reference_iterations    : natural range 1 to 1000
-    );
 end entity;
 
 
@@ -136,11 +130,36 @@ begin
         variable rx_frame : t_ctu_frame;
         variable result : boolean;
         variable reference_offset : natural;
+        variable refrence_iterations : natural;
     begin
+
         wait until reference_start = '1';
 
         -- Pre-set test to be "passed", any error will make it fail
-        ctu_vip_test_result.set_result(true);
+        ctu_vip_test_result.set(true);
+
+        info_m("Configuring Clock agent");
+        clock_agent_set_period(default_channel, C_COM_ID_CLK_AGENT, config_db.get("CLK_SYS_PERIOD"));
+        clock_agent_set_duty(default_channel,   C_COM_ID_CLK_AGENT, 50);
+        clock_agent_set_jitter(default_channel, C_COM_ID_CLK_AGENT, 0 ns);
+        clock_agent_start(default_channel,      C_COM_ID_CLK_AGENT);
+
+        info_m("Setting DIO agent for scan_mode = 0");
+        dio_agent_drive(default_channel, C_COM_ID_SCAN_MODE_DIO_AGENT, '0');
+
+        info_m("Configuring Reset agent, executing reset");
+        rst_agent_polarity_set(default_channel, C_COM_ID_RESET_AGENT,   '0');
+        rst_agent_assert(default_channel,       C_COM_ID_RESET_AGENT);
+        wait for 10 ns;
+        rst_agent_deassert(default_channel,     C_COM_ID_RESET_AGENT);
+        wait for 100 ns; -- For reset to internally de-assert!
+
+        info_m("Configuring Memory bus agent");
+        mem_bus_master_agent_x_mode_start(default_channel,     C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+        mem_bus_master_agent_set_x_mode_setup(default_channel, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 2 ns);
+        mem_bus_master_agent_set_x_mode_hold(default_channel,  C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 2 ns);
+        mem_bus_master_agent_set_output_delay(default_channel, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 4 ns);
+        mem_bus_master_agent_start(default_channel,            C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         -- Configure bit timing
         ctu_set_bit_time_cfg(bus_timing, DUT_NODE, default_channel);
@@ -153,25 +172,25 @@ begin
         ctu_wait_err_active(DUT_NODE, default_channel);
         info_m("Bus integration finished");
 
-        if (test_name = "data_set_1") then
+        if (config_db.get_string("TEST_NAME") = "data_set_1") then
             data_set := C_reference_data_set_1;
-        elsif (test_name = "data_set_2") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_2") then
             data_set := C_reference_data_set_2;
-        elsif (test_name = "data_set_3") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_3") then
             data_set := C_reference_data_set_3;
-        elsif (test_name = "data_set_4") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_4") then
             data_set := C_reference_data_set_4;
-        elsif (test_name = "data_set_5") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_5") then
             data_set := C_reference_data_set_5;
-        elsif (test_name = "data_set_6") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_6") then
             data_set := C_reference_data_set_6;
-        elsif (test_name = "data_set_7") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_7") then
             data_set := C_reference_data_set_7;
-        elsif (test_name = "data_set_8") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_8") then
             data_set := C_reference_data_set_8;
-        elsif (test_name = "data_set_9") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_9") then
             data_set := C_reference_data_set_9;
-        elsif (test_name = "data_set_10") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_10") then
             data_set := C_reference_data_set_10;
         else
             error_m("Invalid reference test data set");
@@ -182,24 +201,25 @@ begin
         -----------------------------------------------------------------------
         rand_int_v(898, reference_offset);
         reference_offset := reference_offset + 1;
+        refrence_iterations := config_db.get("REFERENCE_ITERATIONS");
 
-        for frame_index in reference_offset to reference_offset + reference_iterations loop
+        for frame_index in reference_offset to reference_offset + refrence_iterations loop
 
             info_m("Testing frame nr: " & integer'image(frame_index - reference_offset));
             info_m("Frame position in dataset: " & integer'image(frame_index));
 
             info_m("Pushing frame to CAN agent...");
-            can_agent_driver_flush(default_channel);
+            can_agent_driver_flush(default_channel, C_COM_ID_CAN_AGENT);
             for seq_ind in 1 to data_set(frame_index).seq_len loop
 
                 driver_item.value := data_set(frame_index).seq(seq_ind).value;
                 driver_item.drive_time := data_set(frame_index).seq(seq_ind).drive_time;
-                can_agent_driver_push_item(default_channel, driver_item);
+                can_agent_driver_push_item(default_channel, C_COM_ID_CAN_AGENT, driver_item);
             end loop;
 
             info_m("Running CAN Agent driver...");
-            can_agent_driver_start(default_channel);
-            can_agent_driver_wait_finish(default_channel);
+            can_agent_driver_start(default_channel, C_COM_ID_CAN_AGENT);
+            can_agent_driver_wait_finish(default_channel, C_COM_ID_CAN_AGENT);
 
             info_m("Reading out CAN frame...");
             ctu_read_frame(rx_frame, DUT_NODE, default_channel);
@@ -213,7 +233,11 @@ begin
         end loop;
 
         -- Signal test is done.
-        reference_result <= ctu_vip_test_result.get_result;
+        if ctu_vip_test_result.get then
+            reference_result <= '1';
+        else
+            reference_result <= '0';
+        end if;
         wait for 0 ns;
         reference_done <= '1';
         wait until reference_start = '0';

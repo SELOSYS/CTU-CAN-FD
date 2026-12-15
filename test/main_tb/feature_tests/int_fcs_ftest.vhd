@@ -124,13 +124,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_fcs_ftest is
     procedure int_fcs_ftest_exec(
@@ -190,7 +188,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.fcs_changed_int,
             "FCS Interrupt set on Error Active -> Error Passive");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
         
         -----------------------------------------------------------------------
         -- @3. Disable FCS Interrupt and check INT pin goes low. Enable FCS 
@@ -201,12 +199,12 @@ package body int_fcs_ftest is
         int_ena.fcs_changed_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         int_ena.fcs_changed_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_asserted(chn);        
+        check_irq('1', chn);        
 
         -----------------------------------------------------------------------
         -- @4. Clear FCS Interrupt. Check it is cleared.
@@ -219,7 +217,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.fcs_changed_int,
             "FCS Interrupt still set after clear!");
-        interrupt_agent_check_not_asserted(chn);             
+        check_irq('0', chn);             
 
         -----------------------------------------------------------------------
         -- @5. Set TX Error counter to 127. Check unit is Error active. Check 
@@ -236,7 +234,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.fcs_changed_int,
             "FCS Interrupt set on Error Passive -> Error Active");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @6. Clear FCS Interrupt. Check it is cleared.
@@ -249,7 +247,7 @@ package body int_fcs_ftest is
         
         check_false_m(int_stat.fcs_changed_int,
             "FCS Interrupt still set after clear!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         -----------------------------------------------------------------------
         -- @7. Set TX Error counter to 196. Check EPI Interrupt is set. Clear 
@@ -281,7 +279,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.fcs_changed_int,
             "FCS Interrupt: Error Passive -> Bus Off");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @9. Clear FCS Interrupt. Check it is cleared. Check INT pin is low.
@@ -294,7 +292,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.fcs_changed_int,
             "FCS Interrupt still set after clear!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
         
         -----------------------------------------------------------------------
         -- @10. Issue ERCRST command. Wait till unit turns Error Active. This
@@ -312,7 +310,7 @@ package body int_fcs_ftest is
         command.err_ctrs_rst := false;
         
         ctu_get_fault_state(fault_state, DUT_NODE, chn);
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
         while (fault_state = fc_bus_off) loop
             ctu_get_int_status(int_stat, DUT_NODE, chn);
             ctu_get_fault_state(fault_state, DUT_NODE, chn);
@@ -322,7 +320,7 @@ package body int_fcs_ftest is
             end if;
             wait for 5000 ns;
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
         
         -----------------------------------------------------------------------
         -- @11. When Unit turns Error Active, check that FCS Interrupt is set.
@@ -337,7 +335,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.fcs_changed_int,
             "FCS Interrupt set: Bus-off -> Error Active");
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         int_stat.fcs_changed_int := true;
         ctu_clr_int_status(int_stat, DUT_NODE, chn);
@@ -365,7 +363,7 @@ package body int_fcs_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.fcs_changed_int,
             "FCS Interrupt not set when masked!");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         -----------------------------------------------------------------------
         -- @13. Disable FCS Interrupt and check it was disabled. Enable FCS

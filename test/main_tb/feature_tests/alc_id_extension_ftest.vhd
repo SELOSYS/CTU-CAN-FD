@@ -107,12 +107,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package alc_id_extension_ftest is
     procedure alc_id_extension_ftest_exec(
@@ -275,7 +274,7 @@ package body alc_id_extension_ftest is
         info_m("Step 2.6: Wait till end of frame!");
 
         ctu_get_curr_ff(ff, DUT_NODE, chn);
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         while true loop
             check_can_tx(RECESSIVE, DUT_NODE, "Recessive transmitted!", chn);
@@ -286,7 +285,7 @@ package body alc_id_extension_ftest is
             end if;
         end loop;
 
-        mem_bus_agent_enable_transaction_reporting(chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         -----------------------------------------------------------------------
         -- @2.7 Wait till bus is idle! Check frame was sucessfully transmitted

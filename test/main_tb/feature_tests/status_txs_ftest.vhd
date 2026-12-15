@@ -93,12 +93,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package status_txs_ftest is
     procedure status_txs_ftest_exec(
@@ -133,7 +132,9 @@ package body status_txs_ftest is
         ctu_send_frame(frame_1, 1, DUT_NODE, chn, frame_sent);
 
         ctu_get_curr_ff(ff, DUT_NODE, chn);
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
         while (ff /= ff_arbitration) loop
             ctu_get_curr_ff(ff, DUT_NODE, chn);
         end loop;
@@ -147,7 +148,8 @@ package body status_txs_ftest is
                 check_m(stat_1.transmitter, "DUT transmitter!");
             end if;
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         -- There should be no Suspend, Overload frames, so after intermission
         -- we should go to idle
@@ -167,7 +169,9 @@ package body status_txs_ftest is
         generate_can_frame(frame_1);
         ctu_send_frame(frame_1, 2, TEST_NODE, chn, frame_sent);
 
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
         while (ff /= ff_intermission) loop
             wait for 200 ns;
             ctu_get_status(stat_1, DUT_NODE, chn);
@@ -175,7 +179,9 @@ package body status_txs_ftest is
             ctu_get_curr_ff(ff, DUT_NODE, chn);
             check_false_m(stat_1.transmitter, "DUT not transmitter!");
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
+
+        mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
   end procedure;
 
