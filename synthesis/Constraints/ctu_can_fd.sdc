@@ -78,7 +78,7 @@ set_false_path -from [get_ports can_rx]
 set_false_path -from [get_ports rst_n]
 
 # Only for ASICs, synchronous to clk_sys
-set_input_delay -clock SYS_CLK [expr $SYS_CLK_PERIOD/2] [get_ports scan_enable]
+set_input_delay -clock SYS_CLK [expr $SYS_CLK_PERIOD/2] [get_ports scan_mode]
 
 # This is for TB only, in design this can be left unconnected!
 set_false_path -to [get_ports tp_*]
