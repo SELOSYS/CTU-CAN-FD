@@ -1076,7 +1076,7 @@ targets:
     # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
     # Reference Tests
     ###############################################################################################
-    tb_rtl_small_asic_reference:
+    tb_rtl_small_asic_2mbit_reference:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_reference.yml
         generics:
@@ -1087,6 +1087,74 @@ targets:
 
             # DUT generics and bit timing
             <<: [*dut_small, *bt_2mbit]
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+    ###############################################################################################
+    # Medium Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_medium_asic_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_2mbit]
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+    ###############################################################################################
+    # Medium Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_big_asic_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_2mbit]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
