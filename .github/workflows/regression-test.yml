@@ -61,12 +61,9 @@ jobs:
         run: |
           export PATH=/opt/xilinx/2025.2/Vivado/bin:$PATH
           cd synthesis/Vivado/ci_benchmark
-          echo "Running minimal configuration..."
-          vivado -mode tcl -source vivado_benchmark_small.tcl
-          echo "Running typical configuration..."
-          vivado -mode tcl -source vivado_benchmark_medium.tcl
-          echo "Running maximal configuration..."
-          vivado -mode tcl -source vivado_benchmark_big.tcl
+
+          # Run synthesis
+          source ./run_benchmark
 
           # Remove reference to UNISIM library, all cell models are included in netlist!
           sed -i 's\library UNISIM;\\g' small_design_config/ctu_can_fd_top.vhd
