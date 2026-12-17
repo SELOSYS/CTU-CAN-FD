@@ -1335,6 +1335,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/rx_buffer/slf_rx_buffer_tb.yml
@@ -1353,6 +1354,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/apb/slf_apb_tb.yml
@@ -1372,6 +1374,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/ahb/slf_ahb_tb.yml
