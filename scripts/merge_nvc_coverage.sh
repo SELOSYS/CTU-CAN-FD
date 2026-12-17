@@ -8,7 +8,7 @@ echo "Code coverage files collected from simulation:"
 ls results/*/*.ncdb
 
 echo "Merging code coverage from all runs"
-nvc --cover-merge -V --output=results/merged.covdb results/*/*.ncdb
+nvc --cover-merge -V --output=results/merged.ncdb results/*/*.ncdb
 
 echo "Generating code coverage report..."
-nvc --cover-report --output=results/code_coverage_report --exclude-file=$EF results/merged.covdb
+nvc --cover-report --output=results/code_coverage_report --exclude-file=$EF results/merged.ncdb
