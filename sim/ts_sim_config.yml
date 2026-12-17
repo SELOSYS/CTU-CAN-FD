@@ -119,7 +119,7 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -172,7 +172,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -225,7 +225,7 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -278,7 +278,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -338,7 +338,7 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -391,7 +391,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -444,7 +444,7 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -497,7 +497,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -557,7 +557,7 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -610,7 +610,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -663,7 +663,7 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -716,7 +716,7 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
@@ -1469,6 +1469,75 @@ targets:
 
     ###############################################################################################
     ###############################################################################################
+    ###############################################################################################
+    ##  ____ _____ _               ____  _____ _____ _____ ____  _____ _   _  ____ _____
+    ## |  _ \_   _| |             |  _ \| ____|  ___| ____|  _ \| ____| \ | |/ ___| ____|
+    ## | |_) || | | |      _____  | |_) |  _| | |_  |  _| | |_) |  _| |  \| | |   |  _|
+    ## |  _ < | | | |___  |_____| |  _ <| |___|  _| | |___|  _ <| |___| |\  | |___| |___
+    ## |_| \_\|_| |_____|         |_| \_\_____|_|   |_____|_| \_\_____|_| \_|\____|_____|
+    ##
+    ###############################################################################################
+    ###############################################################################################
+    ###############################################################################################
+    ###############################################################################################
+    # Small Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_small_asic_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics
+            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
+            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
+            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
+            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
+            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
+            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
+            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
+            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
+            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
+            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # DUT Bit timing settings
+            /TB_TOP_CTU_CAN_FD/cfg_brp: 2
+            /TB_TOP_CTU_CAN_FD/cfg_prop: 40
+            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 39
+            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 20
+            /TB_TOP_CTU_CAN_FD/cfg_sjw: 10
+
+            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
+            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 20
+            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 14
+            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 15
+            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 10
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+
+    ###############################################################################################
+    ###############################################################################################
     ##  __  _____ _     ___ _   ___  __   ____    _  _____ _____
     ##  \ \/ /_ _| |   |_ _| \ | \ \/ /  / ___|  / \|_   _| ____|
     ##   \  / | || |    | ||  \| |\  /  | |  _  / _ \ | | |  _|
@@ -1486,7 +1555,7 @@ targets:
     ###############################################################################################
     tb_gate_xilinx_medium_fpga_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference_gates.yml
+        test_list_file: test/tlf_feature_gates.yml
         generics:
             #log_level: info
             #error_tolerance: 0
@@ -1529,10 +1598,6 @@ targets:
 
             # Clock configuration
             /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
-
-            # Number of frames used from each dataset, 1000 means whole dataset
-            # These take really long time, so we run only few frames here!
-            /TB_TOP_CTU_CAN_FD/reference_iterations: 30
 
         source_list_files:
             - tb_ctu_can_fd_gate_vunit

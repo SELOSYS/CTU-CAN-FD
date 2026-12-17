@@ -121,6 +121,17 @@ def load_tgt_tlf(vu, tgt, tgt_name):
         if "generics" in test:
             generics.update(test["generics"])
 
+        # Elementary test indices
+        any = False
+        if "/TB_TOP_CTU_CAN_FD/elem_test_from" in test["generics"]:
+            test_name += "{" + str(test["generics"]["/TB_TOP_CTU_CAN_FD/elem_test_from"])
+            any = True
+        if "/TB_TOP_CTU_CAN_FD/elem_test_to" in test["generics"]:
+            test_name += "-" + str(test["generics"]["/TB_TOP_CTU_CAN_FD/elem_test_to"])
+            any = True
+        if any:
+            test_name += "}"
+
         # Remove hierarchy prefixes
         filtered_generics = {}
         for key, value in generics.items():

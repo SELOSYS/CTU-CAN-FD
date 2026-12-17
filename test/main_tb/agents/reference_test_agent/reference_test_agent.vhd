@@ -121,16 +121,15 @@ begin
     ---------------------------------------------------------------------------
     ---------------------------------------------------------------------------
     p_test : process
-        -- 2 Mbit / 500 Kbit, 80 % sample point
-        variable bus_timing     : t_ctu_bit_time_cfg :=
-            (2, 1, 40, 39, 20, 10, 20, 14, 15, 10);
-        variable data_set : t_reference_data_set;
-        variable driver_item : t_can_driver_entry :=
-            ('0', 0 ns, false, (OTHERS => '0'));
-        variable rx_frame : t_ctu_frame;
-        variable result : boolean;
-        variable reference_offset : natural;
-        variable refrence_iterations : natural;
+        variable bus_timing             : t_ctu_bit_time_cfg;
+        variable data_set               : t_reference_data_set;
+        variable driver_item            : t_can_driver_entry := ('0', 0 ns, false, (OTHERS => '0'));
+        variable rx_frame               : t_ctu_frame;
+        variable result                 : boolean;
+        variable refrence_iterations    : natural;
+
+        variable elem_test_from         : integer;
+        variable elem_test_to           : integer;
     begin
 
         wait until reference_start = '1';
@@ -138,39 +137,36 @@ begin
         -- Pre-set test to be "passed", any error will make it fail
         ctu_vip_test_result.set(true);
 
-        info_m("Configuring Clock agent");
-        clock_agent_set_period(default_channel, C_COM_ID_CLK_AGENT, config_db.get("CLK_SYS_PERIOD"));
-        clock_agent_set_duty(default_channel,   C_COM_ID_CLK_AGENT, 50);
-        clock_agent_set_jitter(default_channel, C_COM_ID_CLK_AGENT, 0 ns);
-        clock_agent_start(default_channel,      C_COM_ID_CLK_AGENT);
+        info_m("***************************************************************");
+        info_m("Configuring DUTs Bit timing:");
+        info_m("***************************************************************");
 
-        info_m("Setting DIO agent for scan_mode = 0");
-        dio_agent_drive(default_channel, C_COM_ID_SCAN_MODE_DIO_AGENT, '0');
+        bus_timing.tq_nbt   := config_db.get("BRP");
+        bus_timing.tq_dbt   := config_db.get("BRP_FD");
+        bus_timing.prop_nbt := config_db.get("PROP");
+        bus_timing.ph1_nbt  := config_db.get("PH_1");
+        bus_timing.ph2_nbt  := config_db.get("PH_2");
+        bus_timing.sjw_nbt  := config_db.get("SJW");
+        bus_timing.prop_dbt := config_db.get("PROP_FD");
+        bus_timing.ph1_dbt  := config_db.get("PH_1_FD");
+        bus_timing.ph2_dbt  := config_db.get("PH_2_FD");
+        bus_timing.sjw_dbt  := config_db.get("SJW_FD");
 
-        info_m("Configuring Reset agent, executing reset");
-        rst_agent_polarity_set(default_channel, C_COM_ID_RESET_AGENT,   '0');
-        rst_agent_assert(default_channel,       C_COM_ID_RESET_AGENT);
-        wait for 10 ns;
-        rst_agent_deassert(default_channel,     C_COM_ID_RESET_AGENT);
-        wait for 100 ns; -- For reset to internally de-assert!
-
-        info_m("Configuring Memory bus agent");
-        mem_bus_master_agent_x_mode_start(default_channel,     C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
-        mem_bus_master_agent_set_x_mode_setup(default_channel, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 2 ns);
-        mem_bus_master_agent_set_x_mode_hold(default_channel,  C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 2 ns);
-        mem_bus_master_agent_set_output_delay(default_channel, C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT, 4 ns);
-        mem_bus_master_agent_start(default_channel,            C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
-
-        -- Configure bit timing
         ctu_set_bit_time_cfg(bus_timing, DUT_NODE, default_channel);
 
-        -- Enable CAN controllers
+        info_m("***************************************************************");
+        info_m("Enable DUT:");
+        info_m("***************************************************************");
         ctu_turn(true, DUT_NODE, default_channel);
+
         info_m("DUT is ON");
 
         -- Wait till integration is over in both nodes
         ctu_wait_err_active(DUT_NODE, default_channel);
-        info_m("Bus integration finished");
+
+        info_m("***************************************************************");
+        info_m("DUT initialized");
+        info_m("***************************************************************");
 
         if (config_db.get_string("TEST_NAME") = "data_set_1") then
             data_set := C_reference_data_set_1;
@@ -199,13 +195,27 @@ begin
         -----------------------------------------------------------------------
         -- Test sequence itself
         -----------------------------------------------------------------------
-        rand_int_v(898, reference_offset);
-        reference_offset := reference_offset + 1;
-        refrence_iterations := config_db.get("REFERENCE_ITERATIONS");
 
-        for frame_index in reference_offset to reference_offset + refrence_iterations loop
+        elem_test_from := config_db.get("ELEM_TEST_FROM");
+        elem_test_to := config_db.get("ELEM_TEST_TO");
 
-            info_m("Testing frame nr: " & integer'image(frame_index - reference_offset));
+        if (elem_test_from = 0 and elem_test_to = 0) then
+            elem_test_from := 1;
+            elem_test_to   := 1000;
+        end if;
+
+        if (elem_test_from < 1 or elem_test_from > 1000 or
+            elem_test_to   < 1 or elem_test_to   > 1000 or
+            elem_test_from > elem_test_to)
+        then
+            error_m("Invalid elementary test configuration: " & LF &
+                    "   ELEM_TEST_FROM: " & integer'image(elem_test_from) & LF &
+                    "   ELEM_TEST_TO:   " & integer'image(elem_test_to));
+        end if;
+
+        for frame_index in elem_test_from to elem_test_to loop
+
+            info_m("Testing frame nr: " & integer'image(frame_index));
             info_m("Frame position in dataset: " & integer'image(frame_index));
 
             info_m("Pushing frame to CAN agent...");

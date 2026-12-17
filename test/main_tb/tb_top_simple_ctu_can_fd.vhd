@@ -88,6 +88,8 @@ entity tb_top_ctu_can_fd is
         -- Test-bench specific stuff
         test_name               : string := "device_id";
         test_type               : string := "feature"; -- "feature", "compliance" or "reference"
+        elem_test_from          : natural := 0;
+        elem_test_to            : natural := 0;
         log_level               : t_log_verbosity := verbosity_info;
         func_cov_en             : boolean := true;
 
@@ -95,9 +97,6 @@ entity tb_top_ctu_can_fd is
         timeout                 : string := "10 ms";
 
         is_force_supported      : boolean := true;
-
-        -- Reference test iterations
-        reference_iterations    : natural range 1 to 1000 := 10;
 
         -- Clock configuration of DUT
         cfg_sys_clk_period      : string := "10 ns";
@@ -330,10 +329,11 @@ begin
         config_db.put("TEST_NAME",              test_name);
         config_db.put("TEST_TYPE",              test_type);
         config_db.put("ITERATIONS",             iterations);
+        config_db.put("ELEM_TEST_FROM",         elem_test_from);
+        config_db.put("ELEM_TEST_TO",           elem_test_to);
         config_db.put("SEED",                   seed);
         config_db.put("TIMEOUT",                time'value(timeout));
         config_db.put("LOG_LEVEL",              t_log_verbosity'image(log_level));
-        config_db.put("REFERENCE_ITERATIONS",   reference_iterations);
         config_db.put("IS_FORCE_SUPPORTED",     is_force_supported);
 
         -- Clocks
