@@ -65,8 +65,8 @@ configurations:
 #### Small:
 
 2 TXT Buffers, 32 word RX Buffer, no frame filters
-Results: [Area](https://selosys.github.io/CTU-CAN-FD/synthesis/minimal_design_config/utilization.rpt)
-[Timing](https://selosys.github.io/CTU-CAN-FD/synthesis/minimal_design_config/timing_summary.rpt)
+Results: [Area](https://selosys.github.io/CTU-CAN-FD/synthesis/small_design_config/utilization.rpt)
+[Timing](https://selosys.github.io/CTU-CAN-FD/synthesis/small_design_config/timing_summary.rpt)
 
 #### Medium:
 
