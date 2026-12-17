@@ -59,6 +59,8 @@ def set_comp_options(sf, file):
     # For each analysis bump-up memory to 128 M
     sf.add_compile_option("nvc.global_flags", ['-M', '128M'])
 
+    sf.add_compile_option("nvc.a_flags", ['--psl'])
+
 
 def set_elab_options(vu, tgt):
     opts = SIM_CFG["elab_options"]["ghdl"].split()
@@ -118,30 +120,39 @@ def load_tgt_tlf(vu, tgt, tgt_name):
         if "generics" in test:
             generics.update(test["generics"])
 
-        # Sim options
-        opts = SIM_CFG["sim_options"]["ghdl"].split()
-        if "sim_options" in tgt:
-            if "ghdl" in tgt["sim_options"]:
-                tmp = tgt["sim_options"]["ghdl"].split(" ")
-                opts.extend(tmp)
-
-        # TODO: Add test specific sim options
-
-        # Add sim options for PSL functional coverage
-        name = re.sub(r'[^a-zA-Z0-9_-]', '_', test["name"])
-        os.system("mkdir -p vunit_out/functional_coverage/coverage_data")
-        psl_path = "vunit_out/functional_coverage/coverage_data/psl_cov_{}_{}.json".format(tgt_name, name)
-        opts.extend(["--psl-report={}".format(psl_path)])
-
         # Remove hierarchy prefixes
         filtered_generics = {}
         for key, value in generics.items():
             new_key = key.split("/")[-1]
             filtered_generics[new_key] = value
 
-        # Create the test
-        tb.add_config(test["name"], generics=filtered_generics, sim_options={"ghdl.sim_flags": opts})
+        # Sim options
+        opts = {}
 
+        #######################################################################
+        # Set NVC ELAB / SIM options
+        #######################################################################
+        # Per-test cde coverage
+        os.system("mkdir -p vunit_out/code_coverage")
+        covdb_path = "vunit_out/code_coverage/{}_{}.ncdb".format(tgt_name, test["name"])
+
+        nvc_elab_opts = []
+        nvc_elab_opts.append("-V")
+
+        if ("gate" not in tgt_name):
+            nvc_elab_opts.append("--cover=all,include-mems,exclude-unreachable,count-from-undefined")
+            nvc_elab_opts.append("--cover-file={}".format(covdb_path))
+            nvc_elab_opts.append("--cover-spec=nvc_cover_spec")
+
+        nvc_elab_opts.append("--no-collapse")
+        nvc_elab_opts.append("--jit")
+
+        opts["nvc.elab_flags"] = nvc_elab_opts
+        opts["nvc.heap_size"] = '256m'
+        opts["nvc.sim_flags"] = ['--ieee-warnings=off']
+
+        # Create the test
+        tb.add_config(test["name"], generics=filtered_generics, sim_options=opts)
 
 if __name__ == '__main__':
     load_sim_cfg()
@@ -179,11 +190,8 @@ if __name__ == '__main__':
     nvc_glob_flags.append('--load=main_tb/iso-16845-compliance-tests/build/Debug/src/cosimulation/libNVC_VHPI_COSIM_LIB.so')
     nvc_glob_flags.append("--ieee-warnings=off")
     nvc_glob_flags.append("--messages=compact")
+
     vu.set_sim_option("nvc.global_flags", nvc_glob_flags, allow_empty=True)
-    
-    vu.set_sim_option("nvc.heap_size", '256m', allow_empty=True)
-    vu.set_sim_option("nvc.elab_flags", ['-j'])
-    vu.set_sim_option("nvc.sim_flags", ['--ieee-warnings=off'], allow_empty=True)
 
     # Run
     vu.main()
