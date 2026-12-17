@@ -95,9 +95,7 @@ entity tb_top_ctu_can_fd is
         test_type               : string := "feature"; -- "feature", "compliance" or "reference"
         stand_alone_vip_mode    : boolean := true;
         log_level               : t_log_verbosity := verbosity_info;
-
-        -- !!! Set to true when running with VCS + Vunit and collecting coverage !!!
-        deposit_to_dut          : boolean := false;
+        deposit_to_dut          : boolean := true;
 
         iterations              : natural := 1;
         timeout                 : string := "10 ms";
