@@ -186,7 +186,14 @@ package body dbt_maximal_ftest is
         dlc_to_rwcnt(can_tx_frame.dlc, can_tx_frame.rwcnt);
 
         ctu_send_frame(can_tx_frame, 1, DUT_NODE, chn, frame_sent);
+
+        info_m("Waiting until frame is received ...");
+        mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT);
         ctu_wait_frame_sent(TEST_NODE, chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_TEST_NODE_MEM_BUS_MASTER_AGENT);
+
         ctu_read_frame(can_rx_frame, TEST_NODE, chn);
 
         compare_can_frames(can_tx_frame, can_rx_frame, false, frames_equal);
