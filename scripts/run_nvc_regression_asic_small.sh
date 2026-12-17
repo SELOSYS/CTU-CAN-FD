@@ -26,6 +26,9 @@ for tgt in "${TGTS[@]}"; do
 
     # Merge coverage
     make ${tgt}_coverage
+
+    # Clean vunit compile so that logs do not overwrite
+    make clean_vunit
 done
 
 make test_report_matrix
