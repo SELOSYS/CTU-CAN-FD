@@ -182,10 +182,18 @@ There are following RTL simulation targets available:
    - tb_rtl_big_asic_2mbit_reference
 
 There are following Xilinx Unisim gate targets available:
-   - tb_gate_xilinx_medium_fpga_max_feature:
-   - tb_gate_xilinx_small_fpga_max_compliance:
-   - tb_gate_xilinx_small_fpga_typ_compliance:
-   - tb_gate_xilinx_small_fpga_min_compliance:
+   - tb_gate_xilinx_small_fpga_max_feature
+   - tb_gate_xilinx_small_fpga_max_compliance
+   - tb_gate_xilinx_small_fpga_typ_compliance
+   - tb_gate_xilinx_small_fpga_2mbit_reference
+   - tb_gate_xilinx_medium_fpga_max_feature
+   - tb_gate_xilinx_medium_fpga_max_compliance
+   - tb_gate_xilinx_medium_fpga_typ_compliance
+   - tb_gate_xilinx_medium_fpga_2mbit_reference
+   - tb_gate_xilinx_big_fpga_max_feature
+   - tb_gate_xilinx_big_fpga_max_compliance
+   - tb_gate_xilinx_big_fpga_typ_compliance
+   - tb_gate_xilinx_big_fpga_2mbit_reference
 
 ### Running with NVC
 
