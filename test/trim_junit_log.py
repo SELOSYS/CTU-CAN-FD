@@ -25,13 +25,17 @@ if __name__ == "__main__":
 
     for i, line in enumerate(lines):
         # MARK_END can be at the same line as MARK_START
-        if MARK_END in line:
+        if MARK_END in line and inside:
             inside = False
             n_trimmed = i - index_start - LINES_AFTER_START - LINES_BEFORE_END
-            total_trimmed += n_trimmed
-            res.write(f"\n ... Skipped {n_trimmed} lines ... \n\n")
-            for post_line in lines[i-LINES_BEFORE_END:i]:
-                res.write(post_line)
+            if n_trimmed > 0:
+                total_trimmed += n_trimmed
+                res.write(f"\n ... Skipped {n_trimmed} lines ... \n\n")
+                for post_line in lines[i-LINES_BEFORE_END:i]:
+                    res.write(post_line)
+            else:
+                for post_line in lines[index_start+1+LINES_AFTER_START:i]:
+                    res.write(post_line)
 
         if (not inside):
             res.write(line)
@@ -40,7 +44,7 @@ if __name__ == "__main__":
                 pre_cnt -= 1
                 res.write(line)
 
-        if MARK_START in line:
+        if MARK_START in line and MARK_END not in line:
             inside = True
             pre_cnt = LINES_AFTER_START
             index_start = i
