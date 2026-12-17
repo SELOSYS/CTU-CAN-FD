@@ -12,6 +12,7 @@ tests:
     #- name: rx_buf_consistency
     #- name: rx_buf_consistency_3
     - name: prescaler_maximal
+    - name: dbt_maximal
 
     - name: frame_filters_mask
       generics:
