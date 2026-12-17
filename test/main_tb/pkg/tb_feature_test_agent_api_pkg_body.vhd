@@ -2,8 +2,7 @@
 --
 -- CTU CAN FD IP Core
 -- Copyright (C) 2021-2023 Ondrej Ille
--- Copyright (C) 2023-2026 Logic Design Services Ltd.
--- Copyright (C) 2026-     SELOSYS Ltd.
+-- Copyright (C) 2023-     Logic Design Services Ltd.s
 --
 -- Permission is hereby granted, free of charge, to any person obtaining a copy
 -- of this VHDL component and associated documentation files (the "Component"),
@@ -69,24 +68,21 @@
 
 --------------------------------------------------------------------------------
 --  Purpose:
---    Lists all feature tests and provides feature test exec function.
+--    API with package for feature tests.
 --
---    Replacement for previous automated solution with Python. With manual
---    solution, we have to list each and every feature test here, however,
---    we dont need to include any third-party modules. It was decided to stick
---    with this solution as it minimizes dependencies of the TB!
---
---    If VHDL had some sort of intro-spection or reflection, it would be
---    possible to write this code much more nicely!
+--    Testbench that uses feature test agent shall implement a body of this
+--    package.
 --
 --------------------------------------------------------------------------------
 -- Revision History:
---    12.3.2021     Created file
+--    15.12.2026     Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
+
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 -- Feature test packages
 use ctu_can_fd_tb.alc_base_id_ftest.all;
@@ -261,354 +257,436 @@ use ctu_can_fd_tb.frame_filters_mask_ftest.all;
 use ctu_can_fd_tb.ssp_last_crc_bit_error_ftest.all;
 use ctu_can_fd_tb.ssp_last_crc_bit_error_2_ftest.all;
 
+library ctu_can_agents;
 
-package feature_test_list_pkg is
+package body feature_test_agent_api_pkg is
 
-    procedure exec_feature_test(
-        constant test_name    : in     string;
-        signal   channel      : inout  t_com_channel
-    );
-
-end package;
-
-
-package body feature_test_list_pkg is
-
-    procedure exec_feature_test(
-        constant test_name    : in     string;
-        signal   channel      : inout  t_com_channel
-    ) is
+    procedure init_feature_test(
+        signal   chn        : inout   t_com_channel
+    )is
+        variable bus_timing         : t_ctu_bit_time_cfg;
+        variable ssp_src            : integer;
+        variable ssp_offset         : integer;
     begin
+        info_m("***************************************************************");
+        info_m("Clearing TXT Buffer memories:");
+        info_m("***************************************************************");
+
+        info_m("DUT node:");
+        ctu_init_txtb_mems(DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_init_txtb_mems(TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("Configuring Bit timing:");
+        info_m("***************************************************************");
+
+        bus_timing.tq_nbt   := config_db.get("BRP");
+        bus_timing.tq_dbt   := config_db.get("BRP_FD");
+        bus_timing.prop_nbt := config_db.get("PROP");
+        bus_timing.ph1_nbt  := config_db.get("PH_1");
+        bus_timing.ph2_nbt  := config_db.get("PH_2");
+        bus_timing.sjw_nbt  := config_db.get("SJW");
+        bus_timing.prop_dbt := config_db.get("PROP_FD");
+        bus_timing.ph1_dbt  := config_db.get("PH_1_FD");
+        bus_timing.ph2_dbt  := config_db.get("PH_2_FD");
+        bus_timing.sjw_dbt  := config_db.get("SJW_FD");
+
+        info_m("DUT node:");
+        ctu_set_bit_time_cfg(bus_timing, DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_set_bit_time_cfg(bus_timing, TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("Configuring Secondary sampling point:");
+        info_m("***************************************************************");
+
+        ssp_src := config_db.get("SSP_SRC");
+        ssp_offset := config_db.get("SSP_OFFSET");
+
+        info_m("DUT node:");
+        ctu_set_ssp(t_ctu_ssp_kind'val(ssp_src),
+                    std_logic_vector(to_unsigned(ssp_offset, 8)),
+                    DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_set_ssp(t_ctu_ssp_kind'val(ssp_src),
+                    std_logic_vector(to_unsigned(ssp_offset, 8)),
+                    TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("Set retransmit limit to 0:");
+        info_m("***************************************************************");
+
+        info_m("DUT node:");
+        ctu_set_retr_limit(true, 0, DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_set_retr_limit(true, 0, TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("Enable CAN controllers:");
+        info_m("***************************************************************");
+
+        info_m("DUT node:");
+        ctu_turn(true, DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_turn(true, TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("Wait till Error Active:");
+        info_m("***************************************************************");
+        info_m("DUT node:");
+        ctu_wait_err_active(DUT_NODE, chn);
+
+        info_m("Test node:");
+        ctu_wait_err_active(TEST_NODE, chn);
+
+        info_m("***************************************************************");
+        info_m("DUT initialized");
+        info_m("***************************************************************");
+    end procedure;
+
+    procedure exec_feature_test(
+        constant test_name  : in      string;
+        signal   chn        : inout   t_com_channel
+    )is
+    begin
+
         if (test_name = "alc_base_id") then
-            alc_base_id_ftest_exec(channel);
+            alc_base_id_ftest_exec(chn);
         elsif (test_name = "alc_ide") then
-            alc_ide_ftest_exec(channel);
+            alc_ide_ftest_exec(chn);
         elsif (test_name = "alc_id_extension") then
-            alc_id_extension_ftest_exec(channel);
+            alc_id_extension_ftest_exec(chn);
         elsif (test_name = "alc_rtr_ext_id") then
-            alc_rtr_ext_id_ftest_exec(channel);
+            alc_rtr_ext_id_ftest_exec(chn);
         elsif (test_name = "alc_rtr_r0") then
-            alc_rtr_r0_ftest_exec(channel);
+            alc_rtr_r0_ftest_exec(chn);
         elsif (test_name = "alc_srr_rtr") then
-            alc_srr_rtr_ftest_exec(channel);
+            alc_srr_rtr_ftest_exec(chn);
         elsif (test_name = "alc_srr_rtr_2") then
-            alc_srr_rtr_2_ftest_exec(channel);
+            alc_srr_rtr_2_ftest_exec(chn);
 
         elsif (test_name = "btr") then
-            btr_ftest_exec(channel);
+            btr_ftest_exec(chn);
         elsif (test_name = "btr_fd") then
-            btr_fd_ftest_exec(channel);
+            btr_fd_ftest_exec(chn);
         elsif (test_name = "btr_minimal") then
-            btr_minimal_ftest_exec(channel);
+            btr_minimal_ftest_exec(chn);
         elsif (test_name = "btr_ssp_access") then
-            btr_ssp_access_ftest_exec(channel);
+            btr_ssp_access_ftest_exec(chn);
         elsif (test_name = "bus_start") then
-            bus_start_ftest_exec(channel);
+            bus_start_ftest_exec(chn);
         elsif (test_name = "byte_enable") then
-            byte_enable_ftest_exec(channel);
+            byte_enable_ftest_exec(chn);
 
         elsif (test_name = "command_cdo") then
-            command_cdo_ftest_exec(channel);
+            command_cdo_ftest_exec(chn);
         elsif (test_name = "command_ercrst") then
-            command_ercrst_ftest_exec(channel);
+            command_ercrst_ftest_exec(chn);
         elsif (test_name = "command_frcrst") then
-            command_frcrst_ftest_exec(channel);
+            command_frcrst_ftest_exec(chn);
         elsif (test_name = "command_rrb") then
-            command_rrb_ftest_exec(channel);
+            command_rrb_ftest_exec(chn);
         elsif (test_name = "counters_toggle") then
-            counters_toggle_ftest_exec(channel);
+            counters_toggle_ftest_exec(chn);
 
         elsif (test_name = "device_id") then
-            device_id_ftest_exec(channel);
+            device_id_ftest_exec(chn);
         elsif (test_name = "dbt_maximal") then
-            dbt_maximal_ftest_exec(channel);
+            dbt_maximal_ftest_exec(chn);
         elsif (test_name = "disable_in_tx") then
-            disable_in_tx_ftest_exec(channel);
+            disable_in_tx_ftest_exec(chn);
         elsif (test_name = "dlc_can20_8_64_bytes") then
-            dlc_can20_8_64_bytes_ftest_exec(channel);
+            dlc_can20_8_64_bytes_ftest_exec(chn);
 
         elsif (test_name = "err_capt_ack_ack") then
-            err_capt_ack_ack_ftest_exec(channel);
+            err_capt_ack_ack_ftest_exec(chn);
         elsif (test_name = "err_capt_arb_bit") then
-            err_capt_arb_bit_ftest_exec(channel);
+            err_capt_arb_bit_ftest_exec(chn);
         elsif (test_name = "err_capt_arb_stuff") then
-            err_capt_arb_stuff_ftest_exec(channel);
+            err_capt_arb_stuff_ftest_exec(chn);
         elsif (test_name = "err_capt_crc_bit") then
-            err_capt_crc_bit_ftest_exec(channel);
+            err_capt_crc_bit_ftest_exec(chn);
         elsif (test_name = "err_capt_crc_err") then
-            err_capt_crc_err_ftest_exec(channel);
+            err_capt_crc_err_ftest_exec(chn);
         elsif (test_name = "err_capt_ctrl_bit") then
-            err_capt_ctrl_bit_ftest_exec(channel);
+            err_capt_ctrl_bit_ftest_exec(chn);
         elsif (test_name = "err_capt_ctrl_form") then
-            err_capt_ctrl_form_ftest_exec(channel);
+            err_capt_ctrl_form_ftest_exec(chn);
         elsif (test_name = "err_capt_data_bit") then
-            err_capt_data_bit_ftest_exec(channel);
+            err_capt_data_bit_ftest_exec(chn);
         elsif (test_name = "err_capt_eof") then
-            err_capt_eof_ftest_exec(channel);
+            err_capt_eof_ftest_exec(chn);
         elsif (test_name = "err_capt_err_frm") then
-            err_capt_err_frm_ftest_exec(channel);
+            err_capt_err_frm_ftest_exec(chn);
         elsif (test_name = "err_capt_ovr_frm") then
-            err_capt_ovr_frm_ftest_exec(channel);
+            err_capt_ovr_frm_ftest_exec(chn);
         elsif (test_name = "err_capt_sof") then
-            err_capt_sof_ftest_exec(channel);
+            err_capt_sof_ftest_exec(chn);
         elsif (test_name = "err_norm_fd") then
-            err_norm_fd_ftest_exec(channel);
+            err_norm_fd_ftest_exec(chn);
 
         elsif (test_name = "fault_state") then
-            fault_state_ftest_exec(channel);
+            fault_state_ftest_exec(chn);
 
         elsif (test_name = "frame_test_fstc") then
-            frame_test_fstc_ftest_exec(channel);
+            frame_test_fstc_ftest_exec(chn);
         elsif (test_name = "frame_test_fcrc") then
-            frame_test_fcrc_ftest_exec(channel);
+            frame_test_fcrc_ftest_exec(chn);
         elsif (test_name = "frame_test_sdlc") then
-            frame_test_sdlc_ftest_exec(channel);
+            frame_test_sdlc_ftest_exec(chn);
         elsif (test_name = "frame_test_ignore") then
-            frame_test_ignore_ftest_exec(channel);
+            frame_test_ignore_ftest_exec(chn);
         elsif (test_name = "frame_filters_abort") then
-            frame_filters_abort_ftest_exec(channel);
+            frame_filters_abort_ftest_exec(chn);
 
         elsif (test_name = "glitch_filtering") then
-            glitch_filtering_ftest_exec(channel);
+            glitch_filtering_ftest_exec(chn);
         elsif (test_name = "glitch_filtering_2") then
-            glitch_filtering_2_ftest_exec(channel);
+            glitch_filtering_2_ftest_exec(chn);
 
         elsif (test_name = "invalid_frames") then
-            invalid_frames_ftest_exec(channel);
+            invalid_frames_ftest_exec(chn);
         elsif (test_name = "int_al") then
-            int_al_ftest_exec(channel);
+            int_al_ftest_exec(chn);
         elsif (test_name = "int_be") then
-            int_be_ftest_exec(channel);
+            int_be_ftest_exec(chn);
         elsif (test_name = "int_do") then
-            int_do_ftest_exec(channel);
+            int_do_ftest_exec(chn);
         elsif (test_name = "int_ewl") then
-            int_ewl_ftest_exec(channel);
+            int_ewl_ftest_exec(chn);
         elsif (test_name = "int_fcs") then
-            int_fcs_ftest_exec(channel);
+            int_fcs_ftest_exec(chn);
         elsif (test_name = "int_rx") then
-            int_rx_ftest_exec(channel);
+            int_rx_ftest_exec(chn);
         elsif (test_name = "int_rxf") then
-            int_rxf_ftest_exec(channel);
+            int_rxf_ftest_exec(chn);
         elsif (test_name = "int_tx") then
-            int_tx_ftest_exec(channel);
+            int_tx_ftest_exec(chn);
         elsif (test_name = "int_of") then
-            int_of_ftest_exec(channel);
+            int_of_ftest_exec(chn);
         elsif (test_name = "int_bs") then
-            int_bs_ftest_exec(channel);
+            int_bs_ftest_exec(chn);
         elsif (test_name = "int_rxne") then
-            int_rxne_ftest_exec(channel);
+            int_rxne_ftest_exec(chn);
         elsif (test_name = "int_txbhci") then
-            int_txbhci_ftest_exec(channel);
+            int_txbhci_ftest_exec(chn);
 
         elsif (test_name = "message_filter") then
-            message_filter_ftest_exec(channel);
+            message_filter_ftest_exec(chn);
         elsif (test_name = "mode_bus_monitoring") then
-            mode_bus_monitoring_ftest_exec(channel);
+            mode_bus_monitoring_ftest_exec(chn);
         elsif (test_name = "mode_fd_enable") then
-            mode_fd_enable_ftest_exec(channel);
+            mode_fd_enable_ftest_exec(chn);
         elsif (test_name = "mode_loopback") then
-            mode_loopback_ftest_exec(channel);
+            mode_loopback_ftest_exec(chn);
         elsif (test_name = "mode_fdrf") then
-            mode_fdrf_ftest_exec(channel);
+            mode_fdrf_ftest_exec(chn);
         elsif (test_name = "mode_pex") then
-            mode_pex_ftest_exec(channel);
+            mode_pex_ftest_exec(chn);
         elsif (test_name = "mode_restr_op") then
-            mode_restr_op_ftest_exec(channel);
+            mode_restr_op_ftest_exec(chn);
         elsif (test_name = "mode_test") then
-            mode_test_ftest_exec(channel);
+            mode_test_ftest_exec(chn);
         elsif (test_name = "mode_self_test") then
-            mode_self_test_ftest_exec(channel);
+            mode_self_test_ftest_exec(chn);
         elsif (test_name = "mode_self_acknowledge") then
-            mode_self_acknowledge_ftest_exec(channel);
+            mode_self_acknowledge_ftest_exec(chn);
         elsif (test_name = "mode_frame_filters") then
-            mode_frame_filters_ftest_exec(channel);
+            mode_frame_filters_ftest_exec(chn);
         elsif (test_name = "mode_rst") then
-            mode_rst_ftest_exec(channel);
+            mode_rst_ftest_exec(chn);
         elsif (test_name = "mode_rxbam") then
-            mode_rxbam_ftest_exec(channel);
+            mode_rxbam_ftest_exec(chn);
         elsif (test_name = "mode_txbbm") then
-            mode_txbbm_ftest_exec(channel);
+            mode_txbbm_ftest_exec(chn);
         elsif (test_name = "mode_txbbm_2") then
-            mode_txbbm_2_ftest_exec(channel);
+            mode_txbbm_2_ftest_exec(chn);
         elsif (test_name = "mode_txbbm_3") then
-            mode_txbbm_3_ftest_exec(channel);
+            mode_txbbm_3_ftest_exec(chn);
         elsif (test_name = "mode_txbbm_4") then
-            mode_txbbm_4_ftest_exec(channel);
+            mode_txbbm_4_ftest_exec(chn);
         elsif (test_name = "mode_txbbm_5") then
-            mode_txbbm_5_ftest_exec(channel);
+            mode_txbbm_5_ftest_exec(chn);
         elsif (test_name = "mode_acf") then
-            mode_acf_ftest_exec(channel);
+            mode_acf_ftest_exec(chn);
         elsif (test_name = "mode_erfm") then
-            mode_erfm_ftest_exec(channel);
+            mode_erfm_ftest_exec(chn);
 
         elsif (test_name = "one_shot") then
-            one_shot_ftest_exec(channel);
+            one_shot_ftest_exec(chn);
 
         elsif (test_name = "pc_fsm_transitions_err_pas") then
-            pc_fsm_transitions_err_pas_ftest_exec(channel);
+            pc_fsm_transitions_err_pas_ftest_exec(chn);
         elsif (test_name = "pc_fsm_transitions_err_pas_2") then
-            pc_fsm_transitions_err_pas_2_ftest_exec(channel);
+            pc_fsm_transitions_err_pas_2_ftest_exec(chn);
         elsif (test_name = "pc_fsm_transitions_err_act") then
-            pc_fsm_transitions_err_act_ftest_exec(channel);
+            pc_fsm_transitions_err_act_ftest_exec(chn);
         elsif (test_name = "pc_fsm_transitions_integ") then
-            pc_fsm_transitions_integ_ftest_exec(channel);
+            pc_fsm_transitions_integ_ftest_exec(chn);
         elsif (test_name = "pc_fsm_transitions_integ_2") then
-            pc_fsm_transitions_integ_2_ftest_exec(channel);
+            pc_fsm_transitions_integ_2_ftest_exec(chn);
         elsif (test_name = "prescaler_maximal") then
-            prescaler_maximal_ftest_exec(channel);
+            prescaler_maximal_ftest_exec(chn);
 
         elsif (test_name = "rec_saturation") then
-            rec_saturation_ftest_exec(channel);
+            rec_saturation_ftest_exec(chn);
         elsif (test_name = "retr_limit") then
-            retr_limit_ftest_exec(channel);
+            retr_limit_ftest_exec(chn);
         elsif (test_name = "retr_limit_2") then
-            retr_limit_2_ftest_exec(channel);
+            retr_limit_2_ftest_exec(chn);
         elsif (test_name = "retr_limit_3") then
-            retr_limit_3_ftest_exec(channel);
+            retr_limit_3_ftest_exec(chn);
         elsif (test_name = "rx_buf_empty_read") then
-            rx_buf_empty_read_ftest_exec(channel);
+            rx_buf_empty_read_ftest_exec(chn);
         elsif (test_name = "rx_buf_consistency") then
-            rx_buf_consistency_ftest_exec(channel);
+            rx_buf_consistency_ftest_exec(chn);
         elsif (test_name = "rx_buf_consistency_2") then
-            rx_buf_consistency_2_ftest_exec(channel);
+            rx_buf_consistency_2_ftest_exec(chn);
         elsif (test_name = "rx_buf_consistency_3") then
-            rx_buf_consistency_3_ftest_exec(channel);
+            rx_buf_consistency_3_ftest_exec(chn);
         elsif (test_name = "rx_buf_transitions") then
-            rx_buf_transitions_ftest_exec(channel);
+            rx_buf_transitions_ftest_exec(chn);
         elsif (test_name = "rx_buf_timestamp_toggle") then
-            rx_buf_timestamp_toggle_ftest_exec(channel);
+            rx_buf_timestamp_toggle_ftest_exec(chn);
         elsif (test_name = "rx_counter") then
-            rx_counter_ftest_exec(channel);
+            rx_counter_ftest_exec(chn);
         elsif (test_name = "rx_settings_rtsop") then
-            rx_settings_rtsop_ftest_exec(channel);
+            rx_settings_rtsop_ftest_exec(chn);
         elsif (test_name = "rx_status") then
-            rx_status_ftest_exec(channel);
+            rx_status_ftest_exec(chn);
         elsif (test_name = "rx_status_rxfrc") then
-            rx_status_rxfrc_ftest_exec(channel);
+            rx_status_rxfrc_ftest_exec(chn);
         elsif (test_name = "rx_status_mof") then
-            rx_status_mof_ftest_exec(channel);
+            rx_status_mof_ftest_exec(chn);
         elsif (test_name = "rx_err_log") then
-            rx_err_log_ftest_exec(channel);
+            rx_err_log_ftest_exec(chn);
         elsif (test_name = "rx_err_log_2") then
-            rx_err_log_2_ftest_exec(channel);
+            rx_err_log_2_ftest_exec(chn);
         elsif (test_name = "rx_err_log_3") then
-            rx_err_log_3_ftest_exec(channel);
+            rx_err_log_3_ftest_exec(chn);
         elsif (test_name = "rx_err_log_4") then
-            rx_err_log_4_ftest_exec(channel);
+            rx_err_log_4_ftest_exec(chn);
         elsif (test_name = "rx_err_log_5") then
-            rx_err_log_5_ftest_exec(channel);
+            rx_err_log_5_ftest_exec(chn);
         elsif (test_name = "rx_err_log_6") then
-            rx_err_log_6_ftest_exec(channel);
+            rx_err_log_6_ftest_exec(chn);
         elsif (test_name = "rx_err_log_7") then
-            rx_err_log_7_ftest_exec(channel);
+            rx_err_log_7_ftest_exec(chn);
         elsif (test_name = "rx_err_log_8") then
-            rx_err_log_8_ftest_exec(channel);
+            rx_err_log_8_ftest_exec(chn);
         elsif (test_name = "rx_err_log_timestamp") then
-            rx_err_log_timestamp_ftest_exec(channel);
+            rx_err_log_timestamp_ftest_exec(chn);
         elsif (test_name = "rx_err_log_back_to_back") then
-            rx_err_log_back_to_back_ftest_exec(channel);
+            rx_err_log_back_to_back_ftest_exec(chn);
 
         elsif (test_name = "scan_mode") then
-            scan_mode_ftest_exec(channel);
+            scan_mode_ftest_exec(chn);
         elsif (test_name = "settings_tbfbo") then
-            settings_tbfbo_ftest_exec(channel);
+            settings_tbfbo_ftest_exec(chn);
         elsif (test_name = "settings_nisofd") then
-            settings_nisofd_ftest_exec(channel);
+            settings_nisofd_ftest_exec(chn);
         elsif (test_name = "settings_pex") then
-            settings_pex_ftest_exec(channel);
+            settings_pex_ftest_exec(chn);
         elsif (test_name = "single_bus_node") then
-            single_bus_node_ftest_exec(channel);
+            single_bus_node_ftest_exec(chn);
         elsif (test_name = "ssp_cfg") then
-            ssp_cfg_ftest_exec(channel);
+            ssp_cfg_ftest_exec(chn);
         elsif (test_name = "ssp_saturation") then
-            ssp_saturation_ftest_exec(channel);
+            ssp_saturation_ftest_exec(chn);
         elsif (test_name = "ssp_7_bits_flying") then
-            ssp_7_bits_flying_ftest_exec(channel);
+            ssp_7_bits_flying_ftest_exec(chn);
         elsif (test_name = "status_eft") then
-            status_eft_ftest_exec(channel);
+            status_eft_ftest_exec(chn);
         elsif (test_name = "status_ewl") then
-            status_ewl_ftest_exec(channel);
+            status_ewl_ftest_exec(chn);
         elsif (test_name = "status_idle") then
-            status_idle_ftest_exec(channel);
+            status_idle_ftest_exec(chn);
         elsif (test_name = "status_rxne") then
-            status_rxne_ftest_exec(channel);
+            status_rxne_ftest_exec(chn);
         elsif (test_name = "status_rxs") then
-            status_rxs_ftest_exec(channel);
+            status_rxs_ftest_exec(chn);
         elsif (test_name = "status_txnf") then
-            status_txnf_ftest_exec(channel);
+            status_txnf_ftest_exec(chn);
         elsif (test_name = "status_txs") then
-            status_txs_ftest_exec(channel);
+            status_txs_ftest_exec(chn);
         elsif (test_name = "status_rxpe") then
-            status_rxpe_ftest_exec(channel);
+            status_rxpe_ftest_exec(chn);
         elsif (test_name = "status_txpe") then
-            status_txpe_ftest_exec(channel);
+            status_txpe_ftest_exec(chn);
         elsif (test_name = "status_txpe_txdpe_reset") then
-            status_txpe_txdpe_reset_ftest_exec(channel);
+            status_txpe_txdpe_reset_ftest_exec(chn);
         elsif (test_name = "stuff_in_data") then
-            stuff_in_data_ftest_exec(channel);
+            stuff_in_data_ftest_exec(chn);
 
         elsif (test_name = "trv_delay") then
-            trv_delay_ftest_exec(channel);
+            trv_delay_ftest_exec(chn);
         elsif (test_name = "tst_mem_acc_rx") then
-            tst_mem_acc_rx_ftest_exec(channel);
+            tst_mem_acc_rx_ftest_exec(chn);
         elsif (test_name = "tst_mem_acc_txt") then
-            tst_mem_acc_txt_ftest_exec(channel);
+            tst_mem_acc_txt_ftest_exec(chn);
         elsif (test_name = "tx_arb_consistency") then
-            tx_arb_consistency_ftest_exec(channel);
+            tx_arb_consistency_ftest_exec(chn);
         elsif (test_name = "tx_arb_consistency_2") then
-            tx_arb_consistency_2_ftest_exec(channel);
+            tx_arb_consistency_2_ftest_exec(chn);
         elsif (test_name = "tx_arb_time_tran") then
-            tx_arb_time_tran_ftest_exec(channel);
+            tx_arb_time_tran_ftest_exec(chn);
         elsif (test_name = "tx_cmd_set_abort") then
-            tx_cmd_set_abort_ftest_exec(channel);
+            tx_cmd_set_abort_ftest_exec(chn);
         elsif (test_name = "tx_cmd_set_empty") then
-            tx_cmd_set_empty_ftest_exec(channel);
+            tx_cmd_set_empty_ftest_exec(chn);
         elsif (test_name = "tx_cmd_set_ready") then
-            tx_cmd_set_ready_ftest_exec(channel);
+            tx_cmd_set_ready_ftest_exec(chn);
         elsif (test_name = "tx_counter") then
-            tx_counter_ftest_exec(channel);
+            tx_counter_ftest_exec(chn);
         elsif (test_name = "tx_from_intermission") then
-            tx_from_intermission_ftest_exec(channel);
+            tx_from_intermission_ftest_exec(chn);
         elsif (test_name = "tx_priority_change") then
-            tx_priority_change_ftest_exec(channel);
+            tx_priority_change_ftest_exec(chn);
         elsif (test_name = "tx_priority") then
-            tx_priority_ftest_exec(channel);
+            tx_priority_ftest_exec(chn);
         elsif (test_name = "tx_status") then
-            tx_status_ftest_exec(channel);
+            tx_status_ftest_exec(chn);
         elsif (test_name = "tx_no_sof_from_idle") then
-            tx_no_sof_from_idle_ftest_exec(channel);
+            tx_no_sof_from_idle_ftest_exec(chn);
         elsif (test_name = "timestamp_low_high") then
-            timestamp_low_high_ftest_exec(channel);
+            timestamp_low_high_ftest_exec(chn);
         elsif (test_name = "txt_buffer_byte_access") then
-            txt_buffer_byte_access_ftest_exec(channel);
+            txt_buffer_byte_access_ftest_exec(chn);
         elsif (test_name = "txt_buffer_hazard") then
-            txt_buffer_hazard_ftest_exec(channel);
+            txt_buffer_hazard_ftest_exec(chn);
         elsif (test_name = "txt_buffer_read_access") then
-            txt_buffer_read_access_ftest_exec(channel);
+            txt_buffer_read_access_ftest_exec(chn);
         elsif (test_name = "txt_buffer_transitions") then
-            txt_buffer_transitions_ftest_exec(channel);
+            txt_buffer_transitions_ftest_exec(chn);
         elsif (test_name = "txt_buffer_transitions_2") then
-            txt_buffer_transitions_2_ftest_exec(channel);
+            txt_buffer_transitions_2_ftest_exec(chn);
         elsif (test_name = "txt_buffer_transitions_3") then
-            txt_buffer_transitions_3_ftest_exec(channel);
+            txt_buffer_transitions_3_ftest_exec(chn);
         elsif (test_name = "txt_buffer_transitions_4") then
-            txt_buffer_transitions_4_ftest_exec(channel);
+            txt_buffer_transitions_4_ftest_exec(chn);
         elsif (test_name = "txt_buffer_transitions_5") then
-            txt_buffer_transitions_5_ftest_exec(channel);
+            txt_buffer_transitions_5_ftest_exec(chn);
         elsif (test_name = "txt_buffer_access_ignore") then
-            txt_buffer_access_ignore_ftest_exec(channel);
+            txt_buffer_access_ignore_ftest_exec(chn);
 
         elsif (test_name = "frame_filters_mask") then
-            frame_filters_mask_ftest_exec(channel);
+            frame_filters_mask_ftest_exec(chn);
 
         elsif (test_name = "ssp_last_crc_bit_error") then
-            ssp_last_crc_bit_error_ftest_exec(channel);
+            ssp_last_crc_bit_error_ftest_exec(chn);
         elsif (test_name = "ssp_last_crc_bit_error_2") then
-            ssp_last_crc_bit_error_2_ftest_exec(channel);
+            ssp_last_crc_bit_error_2_ftest_exec(chn);
 
         else
             error_m("Unknown feature test name: " & test_name);
         end if;
+
     end procedure;
 
 end package body;

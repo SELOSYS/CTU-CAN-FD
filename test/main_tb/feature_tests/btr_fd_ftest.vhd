@@ -94,12 +94,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package btr_fd_ftest is
     procedure btr_fd_ftest_exec(
@@ -248,7 +247,7 @@ package body btr_fd_ftest is
         ctu_wait_sample_point(DUT_NODE, chn, false);
         t_meas_stop := now;
 
-        clk_agent_get_period(chn, clk_sys_period);
+        clock_agent_get_period(chn, C_COM_ID_CLK_AGENT, clk_sys_period);
 
         clock_meas := ((t_meas_stop - t_meas_start) / clk_sys_period);
         

@@ -76,11 +76,8 @@
 --    27.4.2025   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
-
 
 package func_cov_agent_pkg is
 

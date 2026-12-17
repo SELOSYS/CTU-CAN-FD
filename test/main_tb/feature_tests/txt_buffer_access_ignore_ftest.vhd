@@ -102,12 +102,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package txt_buffer_access_ignore_ftest is
     procedure txt_buffer_access_ignore_ftest_exec(

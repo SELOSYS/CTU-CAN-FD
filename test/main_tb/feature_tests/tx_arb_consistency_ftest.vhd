@@ -102,12 +102,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package tx_arb_consistency_ftest is
     procedure tx_arb_consistency_ftest_exec(
@@ -181,7 +180,7 @@ package body tx_arb_consistency_ftest is
             info_m("Step 1.3");
 
             for j in 1 to i loop
-                clk_agent_wait_cycle(chn);
+                clock_agent_wait_cycle(chn, C_COM_ID_CLK_AGENT);
             end loop;
 
             ctu_give_txt_cmd(buf_set_ready, 1, DUT_NODE, chn);

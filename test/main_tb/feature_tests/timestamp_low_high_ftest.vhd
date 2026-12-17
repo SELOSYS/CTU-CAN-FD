@@ -89,12 +89,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.timestamp_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package timestamp_low_high_ftest is
     procedure timestamp_low_high_ftest_exec(
@@ -142,7 +141,7 @@ package body timestamp_low_high_ftest is
 
         for i in 0 to 50 loop
             -- Get timestamp from Timestamp agent
-            timestamp_agent_get_timestamp(chn, ts_input);
+            timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_input);
 
             -- Get timestamp from DUT
             ctu_read_timestamp(ts_read, DUT_NODE, chn);

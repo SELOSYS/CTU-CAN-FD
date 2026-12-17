@@ -100,12 +100,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package status_rxpe_ftest is
     procedure status_rxpe_ftest_exec(
@@ -184,7 +183,8 @@ package body status_rxpe_ftest is
             ctu_wait_frame_sent(DUT_NODE, chn);
 
             -- Disable due to many transfers when reading whole RX Buffer RAM!
-            mem_bus_agent_disable_transaction_reporting(chn);
+            mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
             -------------------------------------------------------------------
             -- @2.3. Read CAN frame from DUT via Test registers. Flip random

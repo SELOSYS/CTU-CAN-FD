@@ -99,11 +99,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package alc_ide_ftest is
     procedure alc_ide_ftest_exec(
@@ -159,7 +159,8 @@ package body alc_ide_ftest is
             --      Frame 2 with Base Identifier only, RTR frame. Base identifier of
             --      both CAN frames is matching!
             -----------------------------------------------------------------------
-            info_m("Step 2: Generate CAN frames with matching IDs!");
+            info_m("Step 2.1: Generate CAN frames with matching IDs!");
+
             generate_can_frame(frame_1);
             generate_can_frame(frame_2);
 
@@ -178,7 +179,8 @@ package body alc_ide_ftest is
             -- @2.2 Wait till sample point in DUT. Send Frame 1 by DUT and
             --      Frame 2 by Test node.
             ------------------------------------------------------------------------
-            info_m("Step 3: Send frames");
+            info_m("Step 2.2: Send frames");
+
             ctu_put_tx_frame(frame_1, txt_buf_index, DUT_NODE, chn);
             ctu_put_tx_frame(frame_2, 1, TEST_NODE, chn);
             ctu_wait_sample_point(DUT_NODE, chn);
@@ -194,7 +196,8 @@ package body alc_ide_ftest is
             --      Check DUT lost arbitration. Check Test node is still transmitter.
             --      Read ALC from DUT and check it.
             -----------------------------------------------------------------------
-            info_m("Step 4: Check arbitration lost on SRR/RTR");
+            info_m("Step 2.3: Check arbitration lost on SRR/RTR");
+
             ctu_wait_ff(ff_arbitration, DUT_NODE, chn);
 
             -- This is to get TXT Buffer into abort in progress to get full

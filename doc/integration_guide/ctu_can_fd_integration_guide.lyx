@@ -486,7 +486,7 @@ literal "true"
 \noindent
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="2" columns="3">
+<lyxtabular version="3" rows="3" columns="3">
 <features islongtable="true" longtabularalignment="center">
 <column alignment="center" valignment="top" width="1.5cm">
 <column alignment="center" valignment="top" width="2cm">
@@ -521,7 +521,7 @@ Change description
 </cell>
 </row>
 <row>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -530,7 +530,7 @@ Change description
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -539,11 +539,48 @@ Change description
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" rightline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
 Initial version
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+12-2026
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Converted 
+\color red
+test_probe
+\color inherit
+ to 3 separate 
+\color red
+tp_
+\color inherit
+ prefixed signals.
 \end_layout
 
 \end_inset
@@ -952,53 +989,28 @@ tuple "list"
 \end_layout
 
 \begin_layout Subsection
-Test probe
+Test probe signals
 \end_layout
 
 \begin_layout Standard
 
 \color red
-test_probe
+tp_rx_trigger_wbs
+\color dvips:white
+,
+
+\color red
+ tp_rx_tribber_nbs
+\color dvips:white
+ and
+\color red
+ tp_tx_trigger
 \color inherit
- is a verification signal used only by CTU CAN FD testbench.
- This signal is present only on RAM-like interface wrapper.
+ are a verification-only signals used by CTU CAN FD testbench.
+ These signals are present only on RAM-like interface wrapper.
+ These signals are left out for synthesis by a pragma.
  When integrating CTU CAN FD,
- you can leave this signal unconnected.
- In case you needed to synchronize to CAN bus timing,
- you can use fields of this signal for:
-\end_layout
-
-\begin_layout Itemize
-
-\color red
-tx_trigger
-\color inherit
- - Active for single clock cycle at start of SYNC segment of CAN bit.
-\end_layout
-
-\begin_layout Itemize
-
-\color red
-rx_trigger_wbs
-\color inherit
- - Active for single clock cycle at start of Sample point.
- Sample points of stuff bits are included.
-\end_layout
-
-\begin_layout Itemize
-
-\color red
-rx_trigger_nbs
-\color inherit
- - Active for single clock cycle at start of Sample point.
- Sample points of stuff bits are filtered.
-\end_layout
-
-\begin_layout Standard
-These signals are synchronous to system clock,
- however there is no guarantee on timing.
- If you want to use them in your design,
- it is recommended to register them at the expense of one system clock cycle latency.
+ you shall leave these signals unconnected.
 \end_layout
 
 \begin_layout Subsection

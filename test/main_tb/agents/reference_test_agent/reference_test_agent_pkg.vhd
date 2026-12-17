@@ -76,17 +76,10 @@
 --    11.4.2021   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 
--- Needed for definition of driver item
-use ctu_can_fd_tb.can_agent_pkg.all;
-
--- Needed for definition of CAN frame
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
 
 package reference_test_agent_pkg is
 
@@ -94,12 +87,6 @@ package reference_test_agent_pkg is
     -- Reference test agent component
     ---------------------------------------------------------------------------
     component reference_test_agent is
-    generic(
-        -- Test details
-        test_name               : string;
-        test_type               : string;
-        reference_iterations    : natural range 1 to 1000
-    );
     end component;
 
     constant C_MAX_REF_SEQ_LENGHT : natural := 1024;

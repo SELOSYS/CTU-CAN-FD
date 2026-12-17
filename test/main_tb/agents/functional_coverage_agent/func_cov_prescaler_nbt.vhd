@@ -76,13 +76,9 @@
 --    27.4.2025   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
-
-use ctu_can_fd_tb.clk_gen_agent_pkg.all;
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
 
 entity func_cov_prescaler_nbt is
     port (

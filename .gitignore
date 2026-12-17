@@ -28,4 +28,6 @@ sim/coverage_output**/*
 **.log
 test/html/*
 test/work/*
+test/junit_xml/*
+test/results/*
 synthesis/Vivado/ci_benchmark/*design_config/*

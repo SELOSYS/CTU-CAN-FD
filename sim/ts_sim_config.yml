@@ -10,26 +10,10 @@ compile_debug: false
 
 coverage: true
 
-# Currently applies only for VCS. Enabled in GHDL!
-# Disabled for code coverage run, because PSL assertions and cover points
-# create spurious uncovered items (e.g. intermediate sub-expressions of
-# PSL statements). Such items should not be covered, often it is impossible
-# to cover them, e.g.:
-#   psl assert never (a = '1' and b = '1');
-# VCS generates uncovered item for condition "a = '1' and b = '1'". Such
-# condition would cause the assertion to fire, and it is desired it
-# never happends (thus it can't be covered). Due to these types of
-# expressions, VCS exclude file bloats!
+# Does not apply in NVC
 psl: false
 
-# VCS has a bug. When toggle coverage on VHDL design is collected,
-# and `-exitcode` switch is used, the simulation will return non-zero
-# exit code even if no assertions has failed! Simply disabling coverage
-# will make the exit code zero. We want to collect coverage, and still
-# don't want the exit code bug to corrupt our test result! CTU CAN FD
-# testbench reports all errors with "report" with error severity. These
-# are caught by the flow even without exit code check! Thus it is safe
-# to disable its check
+# Does not apply in NVC
 check_exit_code: false
 
 # This is to propagate seed to the TB
@@ -38,9 +22,124 @@ seed_generic: seed
 elab_options:
     vcs: "+warn=noDUP_PARM_ASSGN"
 
-generics:
-    finish_on_error: 0
+###############################################################################################
+# DUT configurations
+###############################################################################################
+dut_configs:
+    small: &dut_small
+        /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
+        /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
+        /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
+        /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
+        /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
+        /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
+        /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
+        /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
+        /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
+        /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
 
+    medium: &dut_medium
+        /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
+        /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
+        /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
+        /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
+        /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
+        /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
+        /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
+        /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
+        /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
+        /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+
+    big: &dut_big
+        /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
+        /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
+        /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
+        /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
+        /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
+        /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
+        /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
+        /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
+        /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
+        /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+
+
+###############################################################################################
+# DUT bit timing configurations (merged into targets' generics via YAML merge key '<<')
+###############################################################################################
+bit_timing_configs:
+    # Maximal bit rate
+    max: &bt_max
+        /TB_TOP_CTU_CAN_FD/cfg_brp: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop: 1
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
+        /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
+
+        /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
+        /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
+
+    # Typical bit rate
+    typ: &bt_typ
+        /TB_TOP_CTU_CAN_FD/cfg_brp: 4
+        /TB_TOP_CTU_CAN_FD/cfg_prop: 5
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
+        /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
+
+        /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
+        /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
+        /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
+
+    # Typical bit rate - with SJW = 0
+    typ_sjw0: &bt_typ_sjw0
+        /TB_TOP_CTU_CAN_FD/cfg_brp: 4
+        /TB_TOP_CTU_CAN_FD/cfg_prop: 5
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
+        /TB_TOP_CTU_CAN_FD/cfg_sjw: 0
+
+        /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
+        /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 0
+
+    # Minimal bit rate
+    min: &bt_min
+        /TB_TOP_CTU_CAN_FD/cfg_brp: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop: 127
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
+        /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
+
+        /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
+        /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
+
+    # 2 Mbit / 500 Kbit / 80 % sample point (used only in reference tests)
+    2mbit: &bt_2mbit
+        /TB_TOP_CTU_CAN_FD/cfg_brp: 2
+        /TB_TOP_CTU_CAN_FD/cfg_prop: 40
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1: 39
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2: 20
+        /TB_TOP_CTU_CAN_FD/cfg_sjw: 10
+
+        /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
+        /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 20
+        /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 14
+        /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 15
+        /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 10
+
+###############################################################################################
+# Targets
+###############################################################################################
 targets:
 
     rtl_ctu_can_fd:
@@ -48,11 +147,24 @@ targets:
         source_list_files:
             - src/slf_rtl.yml
 
+    tb_agents_simple:
+        top_entity: NONE
+        source_list_files:
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents_deps_simple.yml
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents.yml
+
+    tb_agents_vunit:
+        top_entity: NONE
+        source_list_files:
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents_deps_vunit.yml
+            - test/main_tb/ctu-can-verif-agents/src/slf_agents.yml
+
     # RTL DUT + Vunit TB
     tb_ctu_can_fd_rtl_vunit:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_vunit.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_vunit.yml
@@ -62,11 +174,12 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_simple
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_simple.yml
 
-    # Xilinx Gate DUT + Vunit TB
+    # Vunit TB for Xilinx gates - no DUT
     tb_ctu_can_fd_gate_vunit:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
@@ -75,8 +188,8 @@ targets:
             # In "tb_top_ctu_can_fd_gates", explicit library is selected to make sure we
             # instantiate the netlist as DUT, not the RTL!
             - rtl_ctu_can_fd
+            - tb_agents_vunit
 
-            - test/slf_gate_xilinx_netlist.yml
             - test/slf_tb_dependencies_vunit.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_gates.yml
@@ -109,40 +222,18 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings - MAX bit-rate
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -162,40 +253,18 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings - MAX bit-rate
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -215,40 +284,18 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -268,40 +315,18 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 1
-
-            # DUT Bit timing settings - MAX bit-rate
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -328,40 +353,18 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 400 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_typ]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -381,40 +384,19 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 400 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ]
             /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -434,40 +416,18 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 400 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_typ]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -487,40 +447,18 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_typ_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 400 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ]
 
             # C_TECH_FPGA
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 1
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -547,40 +485,18 @@ targets:
     ###############################################################################################
     tb_rtl_small_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -600,40 +516,18 @@ targets:
     ###############################################################################################
     tb_rtl_medium_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -653,40 +547,18 @@ targets:
     ###############################################################################################
     tb_rtl_big_asic_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -706,40 +578,18 @@ targets:
     ###############################################################################################
     tb_rtl_medium_fpga_min_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference.yml
+        test_list_file: test/tlf_feature.yml
         generics:
             # Test-bench configuration
             /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_min]
 
             # C_TECH_FPGA
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 1
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -786,33 +636,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -842,33 +670,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_typ]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -898,33 +704,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -954,33 +738,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: true
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_typ_sjw0]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 0
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 0
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1017,33 +779,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1073,33 +813,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1129,33 +847,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1185,33 +881,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ_sjw0]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 0
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 0
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1248,33 +922,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1304,33 +956,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_typ]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1360,33 +990,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 1000 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_min]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1416,33 +1024,11 @@ targets:
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 200 ms
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 4096
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 8
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: true
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_typ_sjw0]
 
             # C_TECH_ASIC
             /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 0
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 0
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1459,6 +1045,122 @@ targets:
 
     ###############################################################################################
     ###############################################################################################
+    ###############################################################################################
+    ##  ____ _____ _               ____  _____ _____ _____ ____  _____ _   _  ____ _____
+    ## |  _ \_   _| |             |  _ \| ____|  ___| ____|  _ \| ____| \ | |/ ___| ____|
+    ## | |_) || | | |      _____  | |_) |  _| | |_  |  _| | |_) |  _| |  \| | |   |  _|
+    ## |  _ < | | | |___  |_____| |  _ <| |___|  _| | |___|  _ <| |___| |\  | |___| |___
+    ## |_| \_\|_| |_____|         |_| \_\_____|_|   |_____|_| \_\_____|_| \_|\____|_____|
+    ##
+    ###############################################################################################
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Small Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_small_asic_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_2mbit]
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+    ###############################################################################################
+    # Medium Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_medium_asic_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_2mbit]
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+    ###############################################################################################
+    # Medium Config
+    # ASIC
+    # Bit rate: 2Mbit / 500 Kbit / 80 % sample point
+    # Reference Tests
+    ###############################################################################################
+    tb_rtl_big_asic_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            # Test-bench configuration
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 50 ms
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_2mbit]
+
+            # C_TECH_ASIC
+            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 0
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - $CTU_TB_TOP_TARGET
+
+
+    ###############################################################################################
+    ###############################################################################################
     ##  __  _____ _     ___ _   ___  __   ____    _  _____ _____
     ##  \ \/ /_ _| |   |_ _| \ | \ \/ /  / ___|  / \|_   _| ____|
     ##   \  / | || |    | ||  \| |\  /  | |  _  / _ \ | | |  _|
@@ -1469,49 +1171,27 @@ targets:
     ###############################################################################################
 
     ###############################################################################################
-    # Medium Config
+    ###############################################################################################
+    # SMALL CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Small Config
     # FPGA
     # Maximal bit rate
-    # Feature tests and Reference tests
+    # Feature tests
     ###############################################################################################
-    tb_gate_xilinx_medium_fpga_max_feature:
+    tb_gate_xilinx_small_fpga_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_feature_and_reference_gates.yml
+        test_list_file: test/tlf_feature_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
-            /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 128
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 4
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: true
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: true
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: true
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
-
-            # C_TECH_FPGA
-            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 1
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_max]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1520,11 +1200,11 @@ targets:
             # Clock configuration
             /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
 
-            # Number of frames used from each dataset, 1000 means whole dataset
-            # These take really long time, so we run only few frames here!
-            /TB_TOP_CTU_CAN_FD/reference_iterations: 30
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
@@ -1537,37 +1217,12 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_compliance_full_max_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 100 ms
             /TB_TOP_CTU_CAN_FD/test_type: compliance
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 1
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 3
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 3
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 3
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 1
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 2
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_max]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1580,6 +1235,7 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
@@ -1592,41 +1248,12 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_compliance_full_typ_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
-            /TB_TOP_CTU_CAN_FD/timeout: 200 ms
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
             /TB_TOP_CTU_CAN_FD/test_type: compliance
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 5
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 2
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 5
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 7
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 5
-
-            # Secondary sample point config
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 13
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_typ]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1639,53 +1266,28 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
     # Small Config
     # FPGA
-    # Minimal bit rate
-    # Compliance tests
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
     ###############################################################################################
-    tb_gate_xilinx_small_fpga_min_compliance:
+    tb_gate_xilinx_small_fpga_2mbit_reference:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_compliance_full_min.yml
+        test_list_file: test/tlf_reference.yml
         generics:
             #log_level: info
             #error_tolerance: 0
             #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
-            /TB_TOP_CTU_CAN_FD/timeout: 400 ms
-            /TB_TOP_CTU_CAN_FD/test_type: compliance
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
 
-            # DUT generics
-            /TB_TOP_CTU_CAN_FD/G_RX_BUF_SIZE: 32
-            /TB_TOP_CTU_CAN_FD/G_TXT_BUF_COUNT: 2
-            /TB_TOP_CTU_CAN_FD/G_FILT_A_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_B_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_C_EN: false
-            /TB_TOP_CTU_CAN_FD/G_FILT_RANGE_EN: false
-            /TB_TOP_CTU_CAN_FD/G_TRAFFIC_CTRS_EN: false
-            /TB_TOP_CTU_CAN_FD/G_PARITY_EN: false
-            /TB_TOP_CTU_CAN_FD/G_RESET_BUF_RAMS: false
-            /TB_TOP_CTU_CAN_FD/G_RST_SYNC: false
-
-            # DUT Bit timing settings
-            /TB_TOP_CTU_CAN_FD/cfg_brp: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop: 127
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2: 63
-            /TB_TOP_CTU_CAN_FD/cfg_sjw: 31
-
-            /TB_TOP_CTU_CAN_FD/cfg_brp_fd: 4
-            /TB_TOP_CTU_CAN_FD/cfg_prop_fd: 63
-            /TB_TOP_CTU_CAN_FD/cfg_ph_1_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_ph_2_fd: 31
-            /TB_TOP_CTU_CAN_FD/cfg_sjw_fd: 31
-
-            # Secondary sample point config
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 255
+            # DUT generics and bit timing
+            <<: [*dut_small, *bt_2mbit]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1698,7 +1300,280 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    ###############################################################################################
+    # MEDIUM CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Maximal bit rate
+    # Feature tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_max_feature:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_feature_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Maximal bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_max_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_max_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Typical bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_typ_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_typ_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            #log_level: info
+            #error_tolerance: 0
+            #debug: false
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_2mbit]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    ###############################################################################################
+    # BIG CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Maximal bit rate
+    # Feature tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_max_feature:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_feature_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Maximal bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_max_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_max_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Typical bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_typ_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_typ_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_typ]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            #log_level: info
+            #error_tolerance: 0
+            #debug: false
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_2mbit]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+
+
+
+
+
 
 
     ###############################################################################################
@@ -1727,6 +1602,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/rx_buffer/slf_rx_buffer_tb.yml
@@ -1745,6 +1621,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/apb/slf_apb_tb.yml
@@ -1764,6 +1641,7 @@ targets:
 
         source_list_files:
             - rtl_ctu_can_fd
+            - tb_agents_vunit
             - test/slf_tb_dependencies_simple.yml
             - test/slf_tb_common.yml
             - test/unit/ahb/slf_ahb_tb.yml

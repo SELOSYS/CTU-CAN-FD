@@ -1,5 +1,10 @@
 #!/bin/bash
 
+TOP=../../../src/ctu_can_fd_top.vhd
+
+sed -i 's/pragma synthesis//g' $TOP
+sed -i 's/pragma translate//g' $TOP
+
 echo "Running small configuration..."
 vivado -mode tcl -source vivado_benchmark_small.tcl
 

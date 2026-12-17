@@ -102,12 +102,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.timestamp_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package rx_settings_rtsop_ftest is
     procedure rx_settings_rtsop_ftest_exec(
@@ -172,7 +171,7 @@ package body rx_settings_rtsop_ftest is
         -- Now we are in SOF, so we must wait till sample point and capture
         -- the timestamp then. HW should do the same!
         ctu_wait_sample_point(DUT_NODE, chn);
-        timestamp_agent_get_timestamp(chn, capt_ts);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, capt_ts);
 
         ctu_wait_bus_idle(DUT_NODE, chn);
         ctu_wait_bus_idle(TEST_NODE, chn);
@@ -210,7 +209,7 @@ package body rx_settings_rtsop_ftest is
 
         -- Now we should go directly to Arbitration because we sample dominant
         -- bit in Idle, therefore this should be the moment of SOF sample point.
-        timestamp_agent_get_timestamp(chn, capt_ts);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, capt_ts);
 
         ctu_wait_bus_idle(DUT_NODE, chn);
         ctu_wait_bus_idle(TEST_NODE, chn);
@@ -255,7 +254,7 @@ package body rx_settings_rtsop_ftest is
         end loop;
         
         -- Now we should be right in sample point of EOF. Get timestamp
-        timestamp_agent_get_timestamp(chn, capt_ts);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, capt_ts);
 
         ctu_wait_bus_idle(DUT_NODE, chn);
         ctu_wait_bus_idle(TEST_NODE, chn);

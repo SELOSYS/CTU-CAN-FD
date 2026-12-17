@@ -126,12 +126,13 @@ use STD.textio.all;
 library vunit_lib;
 context vunit_lib.vunit_context;
 
--- Common contexts
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
-context ctu_can_fd_tb.tb_agents_context;
 context ctu_can_fd_tb.rtl_context;
+
+library ctu_can_agents;
+context ctu_can_agents.ieee_context;
+context ctu_can_agents.agents_deps_context;
 
 entity ahb_tb is
     generic (

@@ -86,11 +86,13 @@
 --    09.4.2021   Created file
 --------------------------------------------------------------------------------
 
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
-context ctu_can_fd_tb.tb_agents_context;
+
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.reference_test_agent_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 use ctu_can_fd_tb.reference_data_set_1.all;
 use ctu_can_fd_tb.reference_data_set_2.all;
@@ -103,15 +105,7 @@ use ctu_can_fd_tb.reference_data_set_8.all;
 use ctu_can_fd_tb.reference_data_set_9.all;
 use ctu_can_fd_tb.reference_data_set_10.all;
 
-use ctu_can_fd_tb.tb_shared_vars_pkg.all;
-
 entity reference_test_agent is
-    generic(
-        -- Test details
-        test_name               : string;
-        test_type               : string;
-        reference_iterations    : natural range 1 to 1000
-    );
 end entity;
 
 
@@ -127,51 +121,72 @@ begin
     ---------------------------------------------------------------------------
     ---------------------------------------------------------------------------
     p_test : process
-        -- 2 Mbit / 500 Kbit, 80 % sample point
-        variable bus_timing     : t_ctu_bit_time_cfg :=
-            (2, 1, 40, 39, 20, 10, 20, 14, 15, 10);
-        variable data_set : t_reference_data_set;
-        variable driver_item : t_can_driver_entry :=
-            ('0', 0 ns, false, (OTHERS => '0'));
-        variable rx_frame : t_ctu_frame;
-        variable result : boolean;
-        variable reference_offset : natural;
+        variable bus_timing             : t_ctu_bit_time_cfg;
+        variable data_set               : t_reference_data_set;
+        variable driver_item            : t_can_driver_entry := ('0', 0 ns, false, (OTHERS => '0'));
+        variable rx_frame               : t_ctu_frame;
+        variable result                 : boolean;
+        variable refrence_iterations    : natural;
+
+        variable elem_test_from         : integer;
+        variable elem_test_to           : integer;
     begin
+
         wait until reference_start = '1';
 
         -- Pre-set test to be "passed", any error will make it fail
-        ctu_vip_test_result.set_result(true);
+        ctu_vip_test_result.set(true);
 
-        -- Configure bit timing
+        info_m("***************************************************************");
+        info_m("Configuring DUTs Bit timing:");
+        info_m("***************************************************************");
+
+        bus_timing.tq_nbt   := config_db.get("BRP");
+        bus_timing.tq_dbt   := config_db.get("BRP_FD");
+        bus_timing.prop_nbt := config_db.get("PROP");
+        bus_timing.ph1_nbt  := config_db.get("PH_1");
+        bus_timing.ph2_nbt  := config_db.get("PH_2");
+        bus_timing.sjw_nbt  := config_db.get("SJW");
+        bus_timing.prop_dbt := config_db.get("PROP_FD");
+        bus_timing.ph1_dbt  := config_db.get("PH_1_FD");
+        bus_timing.ph2_dbt  := config_db.get("PH_2_FD");
+        bus_timing.sjw_dbt  := config_db.get("SJW_FD");
+
         ctu_set_bit_time_cfg(bus_timing, DUT_NODE, default_channel);
 
-        -- Enable CAN controllers
+        info_m("***************************************************************");
+        info_m("Enable DUT:");
+        info_m("***************************************************************");
         ctu_turn(true, DUT_NODE, default_channel);
+
         info_m("DUT is ON");
 
         -- Wait till integration is over in both nodes
         ctu_wait_err_active(DUT_NODE, default_channel);
-        info_m("Bus integration finished");
 
-        if (test_name = "data_set_1") then
+        info_m("***************************************************************");
+        info_m("DUT initialized");
+        info_m("***************************************************************");
+
+        if (config_db.get_string("TEST_NAME") = "data_set_1") then
             data_set := C_reference_data_set_1;
-        elsif (test_name = "data_set_2") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_2") then
             data_set := C_reference_data_set_2;
-        elsif (test_name = "data_set_3") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_3") then
             data_set := C_reference_data_set_3;
-        elsif (test_name = "data_set_4") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_4") then
             data_set := C_reference_data_set_4;
-        elsif (test_name = "data_set_5") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_5") then
             data_set := C_reference_data_set_5;
-        elsif (test_name = "data_set_6") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_6") then
             data_set := C_reference_data_set_6;
-        elsif (test_name = "data_set_7") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_7") then
             data_set := C_reference_data_set_7;
-        elsif (test_name = "data_set_8") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_8") then
             data_set := C_reference_data_set_8;
-        elsif (test_name = "data_set_9") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_9") then
             data_set := C_reference_data_set_9;
-        elsif (test_name = "data_set_10") then
+        elsif (config_db.get_string("TEST_NAME") = "data_set_10") then
             data_set := C_reference_data_set_10;
         else
             error_m("Invalid reference test data set");
@@ -180,26 +195,41 @@ begin
         -----------------------------------------------------------------------
         -- Test sequence itself
         -----------------------------------------------------------------------
-        rand_int_v(898, reference_offset);
-        reference_offset := reference_offset + 1;
 
-        for frame_index in reference_offset to reference_offset + reference_iterations loop
+        elem_test_from := config_db.get("ELEM_TEST_FROM");
+        elem_test_to := config_db.get("ELEM_TEST_TO");
 
-            info_m("Testing frame nr: " & integer'image(frame_index - reference_offset));
+        if (elem_test_from = 0 and elem_test_to = 0) then
+            elem_test_from := 1;
+            elem_test_to   := 1000;
+        end if;
+
+        if (elem_test_from < 1 or elem_test_from > 1000 or
+            elem_test_to   < 1 or elem_test_to   > 1000 or
+            elem_test_from > elem_test_to)
+        then
+            error_m("Invalid elementary test configuration: " & LF &
+                    "   ELEM_TEST_FROM: " & integer'image(elem_test_from) & LF &
+                    "   ELEM_TEST_TO:   " & integer'image(elem_test_to));
+        end if;
+
+        for frame_index in elem_test_from to elem_test_to loop
+
+            info_m("Testing frame nr: " & integer'image(frame_index));
             info_m("Frame position in dataset: " & integer'image(frame_index));
 
             info_m("Pushing frame to CAN agent...");
-            can_agent_driver_flush(default_channel);
+            can_agent_driver_flush(default_channel, C_COM_ID_CAN_AGENT);
             for seq_ind in 1 to data_set(frame_index).seq_len loop
 
                 driver_item.value := data_set(frame_index).seq(seq_ind).value;
                 driver_item.drive_time := data_set(frame_index).seq(seq_ind).drive_time;
-                can_agent_driver_push_item(default_channel, driver_item);
+                can_agent_driver_push_item(default_channel, C_COM_ID_CAN_AGENT, driver_item);
             end loop;
 
             info_m("Running CAN Agent driver...");
-            can_agent_driver_start(default_channel);
-            can_agent_driver_wait_finish(default_channel);
+            can_agent_driver_start(default_channel, C_COM_ID_CAN_AGENT);
+            can_agent_driver_wait_finish(default_channel, C_COM_ID_CAN_AGENT);
 
             info_m("Reading out CAN frame...");
             ctu_read_frame(rx_frame, DUT_NODE, default_channel);
@@ -213,7 +243,11 @@ begin
         end loop;
 
         -- Signal test is done.
-        reference_result <= ctu_vip_test_result.get_result;
+        if ctu_vip_test_result.get then
+            reference_result <= '1';
+        else
+            reference_result <= '0';
+        end if;
         wait for 0 ns;
         reference_done <= '1';
         wait until reference_start = '0';

@@ -120,24 +120,18 @@
 --
 --------------------------------------------------------------------------------
 
-library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.ALL;
-use ieee.math_real.ALL;
-use ieee.std_logic_textio.all;
-use STD.textio.all;
-
 -- Only top level uses Vunit. This allows keeping CTU CAN FD VIP Vunit-less,
 -- when integrating RTL and VIP into other TB!
 library vunit_lib;
 context vunit_lib.vunit_context;
 
--- Common contexts
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
-context ctu_can_fd_tb.tb_common_context;
-context ctu_can_fd_tb.tb_agents_context;
 context ctu_can_fd_tb.rtl_context;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+
+library ctu_can_agents;
+context ctu_can_agents.ieee_context;
+context ctu_can_agents.agents_deps_context;
 
 library ctu_can_fd_tb_unit;
 use ctu_can_fd_tb_unit.random_unit_pkg.all;

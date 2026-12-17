@@ -108,12 +108,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.interrupt_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package int_al_ftest is
     procedure int_al_ftest_exec(
@@ -141,7 +140,7 @@ package body int_al_ftest is
         --     interrupts on DUT.
         -----------------------------------------------------------------------
         info_m("Step 1");
-        
+
         int_mask.arb_lost_int := false;
         int_ena.arb_lost_int := true;
         ctu_set_int_mask(int_mask, DUT_NODE, chn);
@@ -159,7 +158,7 @@ package body int_al_ftest is
         ctu_put_tx_frame(can_frame, 1, TEST_NODE, chn);
         can_frame.identifier := can_frame.identifier + 1;
         ctu_put_tx_frame(can_frame, 1, DUT_NODE, chn);
-        
+
         ctu_wait_sample_point(DUT_NODE, chn);
         wait for 20 ns;
         ctu_give_txt_cmd(buf_set_ready, 1, TEST_NODE, chn);
@@ -173,17 +172,17 @@ package body int_al_ftest is
 
         ctu_wait_ff(ff_arbitration, DUT_NODE, chn);
         ctu_wait_not_ff(ff_arbitration, DUT_NODE, chn);
-        
+
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_m(int_stat.arb_lost_int,
                 "AL Interrupt set after Arbitration lost!");
-        interrupt_agent_check_asserted(chn);
-        
+        check_irq('1', chn);
+
         ctu_wait_bus_idle(DUT_NODE, chn);
         ctu_wait_bus_idle(TEST_NODE, chn);
-        
+
         -----------------------------------------------------------------------
-        -- @4. Disable AL Interrupt and check INT pin goes low. Enable AL 
+        -- @4. Disable AL Interrupt and check INT pin goes low. Enable AL
         --     Interrupt and check INT pin goes high.
         -----------------------------------------------------------------------
         info_m("Step 4");
@@ -191,12 +190,12 @@ package body int_al_ftest is
         int_ena.arb_lost_int := false;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_not_asserted(chn);
-        
+        check_irq('0', chn);
+
         int_ena.arb_lost_int := true;
         ctu_set_int_ena(int_ena, DUT_NODE, chn);
         wait for 10 ns;
-        interrupt_agent_check_asserted(chn);
+        check_irq('1', chn);
 
         -----------------------------------------------------------------------
         -- @5. Clear AL Interrupt and check it has been cleared and that INT
@@ -209,8 +208,8 @@ package body int_al_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
 
         check_false_m(int_stat.arb_lost_int, "AL Interrupt cleared!");
-        interrupt_agent_check_not_asserted(chn);  
-        
+        check_irq('0', chn);
+
         -----------------------------------------------------------------------
         -- @6. Mask AL Interrupt. Send again two frames as in step 2. Wait
         --     until arbitration is over in DUT and check that AL interrupt is
@@ -232,7 +231,7 @@ package body int_al_ftest is
         ctu_get_int_status(int_stat, DUT_NODE, chn);
         check_false_m(int_stat.arb_lost_int,
                       "AL Interrupt not set when masked");
-        interrupt_agent_check_not_asserted(chn);
+        check_irq('0', chn);
 
         ctu_wait_bus_idle(DUT_NODE, chn);
         ctu_wait_bus_idle(TEST_NODE, chn);
@@ -255,7 +254,7 @@ package body int_al_ftest is
         int_ena.arb_lost_int := false;
         ctu_get_int_ena(int_ena, DUT_NODE, chn);
         check_m(int_ena.arb_lost_int, "AL Interrupt Enabled!");
-        
+
         -----------------------------------------------------------------------
         -- @8. Mask AL Interrupt and check it was masked. Un-mask DO Interrupt
         --     and check it was un-masked.

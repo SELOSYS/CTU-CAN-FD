@@ -95,12 +95,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package status_idle_ftest is
     procedure status_idle_ftest_exec(
@@ -112,7 +111,7 @@ end package;
 package body status_idle_ftest is
     procedure status_idle_ftest_exec(
         signal      chn             : inout  t_com_channel
-    ) is        
+    ) is
         -- Generated frames
         variable frame_1            :     t_ctu_frame;
 
@@ -124,7 +123,7 @@ package body status_idle_ftest is
         variable frame_sent         :     boolean;
 
         variable mode_1             :     t_ctu_mode;
-        
+
         variable err_counters       :     t_ctu_err_ctrs := (0,0,0,0);
         variable fault_state        :     t_ctu_fault_state;
 
@@ -137,19 +136,21 @@ package body status_idle_ftest is
         --    STATUS[IDLE] is set again!
         -----------------------------------------------------------------------
         info_m("Step 1");
-        
+
         ctu_get_status(stat_1, DUT_NODE, chn);
         check_m(stat_1.bus_status, "DUT idle after reset!");
 
         generate_can_frame(frame_1);
         ctu_send_frame(frame_1, 1, DUT_NODE, chn, frame_sent);
         ctu_wait_ff(ff_arbitration, DUT_NODE, chn);
-        
+
         ctu_get_status(stat_1, DUT_NODE, chn);
         check_false_m(stat_1.bus_status, "DUT not idle after frame started!");
 
         ctu_get_curr_ff(ff, DUT_NODE, chn);
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
         while (ff /= ff_intermission) loop
             wait for 200 ns;
             ctu_get_status(stat_1, DUT_NODE, chn);
@@ -159,7 +160,7 @@ package body status_idle_ftest is
                 check_false_m(stat_1.bus_status, "DUT not idle during frame!");
             end if;
         end loop;
-        
+
         while (ff = ff_intermission) loop
             wait for 200 ns;
             ctu_get_status(stat_1, DUT_NODE, chn);
@@ -169,29 +170,32 @@ package body status_idle_ftest is
                 check_false_m(stat_1.bus_status, "DUT not idle during frame!");
             end if;
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
-        
+        mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
         wait for 20 ns; -- To cover latency of RX Trigger for sure!
         ctu_get_status(stat_1, DUT_NODE, chn);
         check_m(stat_1.bus_status, "DUT idle after frame has ended!");
 
         -----------------------------------------------------------------------
-        -- @2. Transmitt CAN frame by Test node, wait till arbitration field in 
+        -- @2. Transmitt CAN frame by Test node, wait till arbitration field in
         --    DUT and check that STATUS[IDLE] is not set. Wait until the end
         --    of frame and check that STATUS[IDLE] is set after the end of
         --    intermission.
         -----------------------------------------------------------------------
         info_m("Step 2");
-        
+
         generate_can_frame(frame_1);
         ctu_send_frame(frame_1, 1, TEST_NODE, chn, frame_sent);
         ctu_wait_ff(ff_arbitration, DUT_NODE, chn);
 
         ctu_get_status(stat_1, DUT_NODE, chn);
         check_false_m(stat_1.bus_status, "DUT not idle after frame started!");
-        
+
         ctu_get_curr_ff(ff, DUT_NODE, chn);
-        mem_bus_agent_disable_transaction_reporting(chn);
+        mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
         while (ff /= ff_intermission) loop
             wait for 200 ns;
             ctu_get_status(stat_1, DUT_NODE, chn);
@@ -211,7 +215,9 @@ package body status_idle_ftest is
                 check_false_m(stat_1.bus_status, "DUT not idle during frame!");
             end if;
         end loop;
-        mem_bus_agent_enable_transaction_reporting(chn);
+        mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
+
 
         wait for 20 ns; -- To cover latency of RX Trigger for sure!
         ctu_get_status(stat_1, DUT_NODE, chn);
@@ -228,12 +234,12 @@ package body status_idle_ftest is
 
         err_counters.tx_counter := 256;
         ctu_set_err_ctrs(err_counters, DUT_NODE, chn);
-        
+
         ctu_get_fault_state(fault_state, DUT_NODE, chn);
         check_m(fault_state = fc_bus_off, "Unit bus-off!");
-        
+
         ctu_get_status(stat_1, DUT_NODE, chn);
-        check_m(stat_1.bus_status, "DUT STAT[IDLE] set when node is bus-off!");        
+        check_m(stat_1.bus_status, "DUT STAT[IDLE] set when node is bus-off!");
 
         wait for 100 ns;
 

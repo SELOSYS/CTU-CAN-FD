@@ -117,12 +117,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.timestamp_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package tx_arb_time_tran_ftest is
     procedure tx_arb_time_tran_ftest_exec(
@@ -210,9 +209,9 @@ package body tx_arb_time_tran_ftest is
         ctu_give_txt_cmd(buf_set_ready, 1, DUT_NODE, chn);
 
         -- Capture immediate timestamp after set ready and after TX start!
-        timestamp_agent_get_timestamp(chn, ts_set_ready);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_set_ready);
         ctu_wait_frame_start(true, false, DUT_NODE, chn);
-        timestamp_agent_get_timestamp(chn, ts_tx_start);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_tx_start);
 
         -- Read bit-time, calculate diff and check
         ctu_get_bit_time_cfg_v(bus_timing, DUT_NODE, chn);
@@ -243,7 +242,7 @@ package body tx_arb_time_tran_ftest is
         ------------------------------------------------------------------------
         info_m("Step 3");
 
-        timestamp_agent_get_timestamp(chn, ts_actual);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_actual);
         generate_can_frame(can_frame);
         can_frame.timestamp := std_logic_vector(unsigned(ts_actual) - 1);
 
@@ -252,10 +251,10 @@ package body tx_arb_time_tran_ftest is
 
         -- Capture immediate timestamp after set ready and after TX start!
         ctu_give_txt_cmd(buf_set_ready, 1, DUT_NODE, chn);
-        timestamp_agent_get_timestamp(chn, ts_set_ready);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_set_ready);
 
         ctu_wait_frame_start(true, false, DUT_NODE, chn);
-        timestamp_agent_get_timestamp(chn, ts_tx_start);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, ts_tx_start);
 
         if (unsigned(ts_tx_start) > unsigned(ts_set_ready)) then
             diff := to_integer(unsigned(ts_tx_start) - unsigned(ts_set_ready));
@@ -299,7 +298,7 @@ package body tx_arb_time_tran_ftest is
         generate_can_frame(can_frame);
         generate_can_frame(can_frame_2);
 
-        timestamp_agent_get_timestamp(chn, can_frame.timestamp);
+        timestamp_agent_get_timestamp(chn, C_COM_ID_TIMESTAMP_AGENT, can_frame.timestamp);
         can_frame_2.timestamp := std_logic_vector(unsigned(can_frame.timestamp) + 3000);
 
         ctu_put_tx_frame(can_frame_2, buf_1_index, DUT_NODE, chn);

@@ -92,12 +92,11 @@
 --------------------------------------------------------------------------------
 
 Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
 context ctu_can_fd_tb.rtl_context;
 context ctu_can_fd_tb.tb_common_context;
 
-use ctu_can_fd_tb.feature_test_agent_pkg.all;
-use ctu_can_fd_tb.mem_bus_agent_pkg.all;
+use ctu_can_fd_tb.tb_feature_test_helpers_pkg.all;
+use ctu_can_fd_tb.tb_top_pkg.all;
 
 package tst_mem_acc_rx_ftest is
     procedure tst_mem_acc_rx_ftest_exec(
@@ -170,7 +169,8 @@ package body tst_mem_acc_rx_ftest is
             end loop;
 
             -- Disable log reporting reduce log size for biggest RX buffer size.
-            mem_bus_agent_disable_transaction_reporting(chn);
+            mem_bus_master_agent_disable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
             -- Write the whole RAM
             for i in 0 to rx_info.rx_mem_free - 1 loop
@@ -191,7 +191,8 @@ package body tst_mem_acc_rx_ftest is
             end loop;
 
             -- Enable reporting back again
-            mem_bus_agent_enable_transaction_reporting(chn);
+            mem_bus_master_agent_enable_transaction_reporting(chn,
+                C_COM_ID_DUT_NODE_MEM_BUS_MASTER_AGENT);
 
         end loop;
 

@@ -138,9 +138,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test_unit_rx_buffer
-          path: |
-            test/tb_rtl_rx_buffer_unit.xml
-            test/tb_rtl_rx_buffer_unit_summary
+          path: test/results
 
   test_unit_apb:
     runs-on: [self-hosted, lds_runner]
@@ -180,9 +178,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test_unit_apb
-          path: |
-            test/tb_rtl_apb_unit.xml
-            test/tb_rtl_apb_unit_summary
+          path: test/results
 
   test_unit_ahb:
     runs-on: [self-hosted, lds_runner]
@@ -222,9 +218,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test_unit_ahb
-          path: |
-            test/tb_rtl_ahb_unit.xml
-            test/tb_rtl_ahb_unit_summary
+          path: test/results
 
   ##############################################################################
   # Unit test gate (fan-in — add new unit test jobs to needs here)
@@ -282,19 +276,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_small_asic_max_feature.ncdb test/vunit_out/code_coverage/*.ncdb
-          ls -la test/tb_rtl_small_asic_max_feature.ncdb
+          cd test
+          make tb_rtl_small_asic_max_feature_coverage
+          ls -la results/tb_rtl_small_asic_max_feature/tb_rtl_small_asic_max_feature.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_small_asic_max_feature
-          path: |
-            test/tb_rtl_small_asic_max_feature.xml
-            test/tb_rtl_small_asic_max_feature_summary
-            test/tb_rtl_small_asic_max_feature.sim_time
-            test/tb_rtl_small_asic_max_feature.ncdb
+          path: test/results
 
   test_rtl_medium_asic_max_feature:
     runs-on: [self-hosted, lds_runner]
@@ -334,18 +325,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_medium_asic_max_feature.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_medium_asic_max_feature_coverage
+          ls -la results/tb_rtl_medium_asic_max_feature/tb_rtl_medium_asic_max_feature.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_medium_asic_max_feature
-          path: |
-            test/tb_rtl_medium_asic_max_feature.xml
-            test/tb_rtl_medium_asic_max_feature_summary
-            test/tb_rtl_medium_asic_max_feature.sim_time
-            test/tb_rtl_medium_asic_max_feature.ncdb
+          path: test/results
 
   test_rtl_big_asic_max_feature:
     runs-on: [self-hosted, lds_runner]
@@ -385,18 +374,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_big_asic_max_feature.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_big_asic_max_feature_coverage
+          ls -la results/tb_rtl_big_asic_max_feature/tb_rtl_big_asic_max_feature.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_big_asic_max_feature
-          path: |
-            test/tb_rtl_big_asic_max_feature.xml
-            test/tb_rtl_big_asic_max_feature_summary
-            test/tb_rtl_big_asic_max_feature.sim_time
-            test/tb_rtl_big_asic_max_feature.ncdb
+          path: test/results
 
   test_rtl_medium_fpga_max_feature:
     runs-on: [self-hosted, lds_runner]
@@ -436,18 +423,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_medium_fpga_max_feature.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_medium_fpga_max_feature_coverage
+          ls -la results/tb_rtl_medium_fpga_max_feature/tb_rtl_medium_fpga_max_feature.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_medium_fpga_max_feature
-          path: |
-            test/tb_rtl_medium_fpga_max_feature.xml
-            test/tb_rtl_medium_fpga_max_feature_summary
-            test/tb_rtl_medium_fpga_max_feature.sim_time
-            test/tb_rtl_medium_fpga_max_feature.ncdb
+          path: test/results
 
   test_rtl_medium_asic_typ_feature:
     runs-on: [self-hosted, lds_runner]
@@ -487,18 +472,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_medium_asic_typ_feature.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_medium_asic_typ_feature_coverage
+          ls -la results/tb_rtl_medium_asic_typ_feature/tb_rtl_medium_asic_typ_feature.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_medium_asic_typ_feature
-          path: |
-            test/tb_rtl_medium_asic_typ_feature.xml
-            test/tb_rtl_medium_asic_typ_feature_summary
-            test/tb_rtl_medium_asic_typ_feature.sim_time
-            test/tb_rtl_medium_asic_typ_feature.ncdb
+          path: test/results
 
   ##############################################################################
   # RTL feature gate (fan-in — add new feature jobs to needs here)
@@ -557,19 +540,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_small_asic_max_compliance.ncdb test/vunit_out/code_coverage/*.ncdb
-          ls -la test/tb_rtl_small_asic_max_compliance.ncdb
+          cd test
+          make tb_rtl_small_asic_max_compliance_coverage
+          ls -la results/tb_rtl_small_asic_max_compliance/tb_rtl_small_asic_max_compliance.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_small_asic_max_compliance
-          path: |
-            test/tb_rtl_small_asic_max_compliance.xml
-            test/tb_rtl_small_asic_max_compliance_summary
-            test/tb_rtl_small_asic_max_compliance.sim_time
-            test/tb_rtl_small_asic_max_compliance.ncdb
+          path: test/results
 
   test_rtl_small_asic_typ_compliance:
     runs-on: [self-hosted, lds_runner]
@@ -609,18 +589,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_small_asic_typ_compliance.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_small_asic_typ_compliance_coverage
+          ls -la results/tb_rtl_small_asic_typ_compliance/tb_rtl_small_asic_typ_compliance.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_small_asic_typ_compliance
-          path: |
-            test/tb_rtl_small_asic_typ_compliance.xml
-            test/tb_rtl_small_asic_typ_compliance_summary
-            test/tb_rtl_small_asic_typ_compliance.sim_time
-            test/tb_rtl_small_asic_typ_compliance.ncdb
+          path: test/results
 
   test_rtl_small_asic_min_compliance:
     runs-on: [self-hosted, lds_runner]
@@ -660,18 +638,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_small_asic_min_compliance.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_small_asic_min_compliance_coverage
+          ls -la results/tb_rtl_small_asic_min_compliance/tb_rtl_small_asic_min_compliance.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_small_asic_min_compliance
-          path: |
-            test/tb_rtl_small_asic_min_compliance.xml
-            test/tb_rtl_small_asic_min_compliance_summary
-            test/tb_rtl_small_asic_min_compliance.sim_time
-            test/tb_rtl_small_asic_min_compliance.ncdb
+          path: test/results
 
   test_rtl_small_asic_sjw0_compliance:
     runs-on: [self-hosted, lds_runner]
@@ -711,18 +687,16 @@ jobs:
       - name: Merge code coverage
         if: always()
         run: |
-          nvc --cover-merge -V --output=test/tb_rtl_small_asic_sjw0_compliance.ncdb test/vunit_out/code_coverage/*.ncdb
+          cd test
+          make tb_rtl_small_asic_sjw0_compliance_coverage
+          ls -la results/tb_rtl_small_asic_sjw0_compliance/tb_rtl_small_asic_sjw0_compliance.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_rtl_small_asic_sjw0_compliance
-          path: |
-            test/tb_rtl_small_asic_sjw0_compliance.xml
-            test/tb_rtl_small_asic_sjw0_compliance_summary
-            test/tb_rtl_small_asic_sjw0_compliance.sim_time
-            test/tb_rtl_small_asic_sjw0_compliance.ncdb
+          path: test/results
 
   ##############################################################################
   # RTL compliance gate (fan-in — add new compliance jobs to needs here)
@@ -790,10 +764,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test_gate_xilinx_medium_fpga_max_feature
-          path: |
-            test/tb_gate_xilinx_medium_fpga_max_feature.xml
-            test/tb_gate_xilinx_medium_fpga_max_feature_summary
-            test/tb_gate_xilinx_medium_fpga_max_feature.sim_time
+          path: test/results
 
   test_gate_xilinx_small_fpga_max_compliance:
     runs-on: [self-hosted, lds_runner]
@@ -843,10 +814,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test_gate_xilinx_small_fpga_max_compliance
-          path: |
-            test/tb_gate_xilinx_small_fpga_max_compliance.xml
-            test/tb_gate_xilinx_small_fpga_max_compliance_summary
-            test/tb_gate_xilinx_small_fpga_max_compliance.sim_time
+          path: test/results
 
   ##############################################################################
   # Gate simulation gate (fan-in — add new gate jobs to needs here)
@@ -884,25 +852,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           pattern: test_rtl_*
+          path: test/results
           merge-multiple: true
 
-      - name: Merge code coverage
+      - name: Merge code coverage and generate report
         run: |
-          cd test
-          echo "Merging code coverage..."
-          nvc --cover-merge -V --output=merged.ncdb ../tb_rtl*.ncdb
-
-      - name: Generate code coverage report
-        run: |
-          cd test
-          pwd
-          nvc --cover-report --output=code_coverage_report --exclude-file=exclude_files/nvc_exclusions_3v0.txt merged.ncdb
+          cd scripts
+          ./merge_nvc_coverage.sh
+          ls -la ../test/results/merged.ncdb
 
       - name: Export cobertura coverage report
         run: |
           cd test
-          pwd
-          nvc --cover-export --format=cobertura --output=cobertura_coverage.xml --relative merged.ncdb
+          nvc --cover-export --format=cobertura --output=results/cobertura_coverage.xml --relative results/merged.ncdb
 
       - name: Upload coverage artifacts
         if: always()
@@ -910,9 +872,9 @@ jobs:
         with:
           name: process_coverage
           path: |
-            test/merged.ncdb
-            test/code_coverage_report
-            test/cobertura_coverage.xml
+            test/results/merged.ncdb
+            test/results/code_coverage_report
+            test/results/cobertura_coverage.xml
 
   generate_test_matrix:
     runs-on: [self-hosted, lds_runner]
@@ -984,10 +946,9 @@ jobs:
           mkdir -p public/synthesis
           mkdir -p public/code_coverage_report
 
-      - name: Copy Test summaries and JUnit reports
+      - name: Copy regression results
         run: |
-          cp _artifacts/*/*_summary public/regression_results/
-          cp _artifacts/*/*.xml   public/regression_results/
+          cp -r _artifacts/test_*/* public/regression_results/
 
       - name: Copy VRM test matrix
         run: |
@@ -1003,7 +964,7 @@ jobs:
 
       - name: Copy Merged coverage database
         run: |
-          cp _artifacts/process_coverage/merged.ncdb public/
+          cp _artifacts/process_coverage/merged.ncdb public/merged.ncdb
 
       - name: Synthesis results
         run: |

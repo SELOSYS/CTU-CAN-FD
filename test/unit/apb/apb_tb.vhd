@@ -95,18 +95,13 @@ use STD.textio.all;
 library vunit_lib;
 context vunit_lib.vunit_context;
 
--- Common contexts
-Library ctu_can_fd_tb;
-context ctu_can_fd_tb.ieee_context;
+library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
-context ctu_can_fd_tb.tb_agents_context;
 context ctu_can_fd_tb.rtl_context;
 
-library ctu_can_fd_tb_unit;
-use ctu_can_fd_tb_unit.random_unit_pkg.all;
-
-library vunit_lib;
-context vunit_lib.vunit_context;
+library ctu_can_agents;
+context ctu_can_agents.ieee_context;
+context ctu_can_agents.agents_deps_context;
 
 entity apb_tb is
     generic (
@@ -242,25 +237,29 @@ begin
         wait until rising_edge(aclk);
         wait until rising_edge(aclk);
 
-        info("Reading ID");
+        info("Reading DEVICE_ID");
         apb_read(DEVICE_ID_ADR);
         check_m(s_apb_prdata(15 downto 0) = x"CAFD", "CAN ID reg mismatch (just after HW reset)");
 
+        info("Testing Read-write to BTR");
         apb_write(BTR_ADR, x"FFFFFFFF", b"1111");
         apb_read(DEVICE_ID_ADR);
         check_m(s_apb_prdata(15 downto 0) = x"CAFD", "CAN ID reg mismatch");
         apb_read(BTR_ADR);
         check_m(s_apb_prdata = x"FFFFFFFF", "readback mismatch");
 
+        info("Testing Read after write to BTR (low half-word)");
         apb_write(BTR_ADR, x"00000000", b"0011");
         apb_read(BTR_ADR);
         check_m(s_apb_prdata = x"FFFF0000", "write low word: readback mismatch");
 
+        info("Testing Read after write to BTR (high half-word)");
         apb_write(BTR_ADR, x"FFFFFFFF", b"1111");
         apb_write(BTR_ADR, x"00000000", b"1100");
         apb_read(BTR_ADR);
         check_m(s_apb_prdata = x"0000FFFF", "write high word: readback mismatch");
 
+        info("Testing march over BTR");
         apb_test_pattern(BTR_ADR, x"AAAAAAAA");
         apb_test_pattern(BTR_ADR, x"55555555");
         apb_test_pattern(BTR_ADR, x"92492492");
@@ -282,6 +281,7 @@ begin
         wait until rising_edge(aclk);
         wait until rising_edge(aclk);
 
+        info("Testing DEADBEEF over BTR");
         apb_write(BTR_ADR, x"DEADBEEF", b"1111");
         apb_read(BTR_ADR);
         check_m(s_apb_prdata = x"DEADBEEF", "Readback for write-after-HW-reset mismatch.");

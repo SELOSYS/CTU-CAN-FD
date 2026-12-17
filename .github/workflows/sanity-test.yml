@@ -20,10 +20,14 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: "Checkout verification agents submodule"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 test/main_tb/ctu-can-verif-agents
+
       - name: "Get ISO compliance tests submodule commit"
         id: iso_sha
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "sha=$(git rev-parse HEAD:test/main_tb/iso-16845-compliance-tests)" >> "$GITHUB_OUTPUT"
 
       - name: "Checkout ISO compliance tests submodule"
