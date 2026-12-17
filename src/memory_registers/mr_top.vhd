@@ -697,7 +697,7 @@ begin
             if (settings_ena_q = '0' and mr_ctrl_out_i.settings_ena = '1') then
                 settings_ena_q <= '1';
             elsif (settings_ena_q = '1' and mr_ctrl_out_i.settings_ena = '0' and
-                   mr_settings_ena_clr_ena = '1') then
+                   (mr_settings_ena_clr_ena = '1' or cc_stat.is_bus_off = '1')) then
                 settings_ena_q <= '0';
             end if;
         end if;

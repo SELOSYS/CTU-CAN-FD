@@ -127,7 +127,6 @@ package body txt_buffer_transitions_5_ftest is
 
         variable num_txt_bufs         :       natural;
         variable err_counters         :       t_ctu_err_ctrs;
-
     begin
 
         -------------------------------------------------------------------------------------------
@@ -223,14 +222,14 @@ package body txt_buffer_transitions_5_ftest is
                         "TXT Buffer " & integer'image(i) & " in TX Failed");
             end loop;
 
-            wait for 2000 ns;
             release_bus_level(chn);
-            wait for 10000 ns;
+            ctu_wait_sample_point(DUT_NODE, chn);
 
             ---------------------------------------------------------------------------------------
             -- @2.4  Disable DUT, re-enable it and wait until it integrates on the
             --       bus again.
             ---------------------------------------------------------------------------------------
+            info_m("Step 2.4");
 
             ctu_turn(false, DUT_NODE, chn);
             ctu_turn(true, DUT_NODE, chn);
