@@ -385,6 +385,8 @@ begin
 
         wait for 1 ns;
 
+        tb_force.set_force_supported(is_force_supported);
+
         show(get_logger(default_checker), display_handler, pass);
         set_log_verbosity(log_level, global_verbosity);
 
