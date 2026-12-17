@@ -95,7 +95,7 @@ There are 3 types of tests available in CTU CAN FD test-bench:
 - Reference tests (VHDL)
 - Compliance tests (C++ library linked to simulation, [ISO16845 Compliance library](https://github.com/SELOSYS/iso-16845-compliance-tests)).
 
-Note that ISO16845 Compliance library is not public. If you are interested in 
+Note that ISO16845 Compliance library is not public. If you are interested in
 running compliance tests for CTU CAN FD please reach out to us. Feature tests
 and Reference tests will work also without compliance library.
 
@@ -110,7 +110,7 @@ The test variants combine:
 - CAN bus bit-rate (minimal, typical, maximal)
 
 The regression run reaches 100 % statement, toggle, branch and expression coverage
-as measured by NVC and VCS simulators.
+as measured by NVC simulator.
 
 Functional coverage is implemented by PSL assertions.
 
@@ -148,9 +148,7 @@ If you preffer schematic design, you can use Vivado schematic component in `src/
 
 ## How to run CTU CAN FD testbench ?
 
-There are two options how to run CTU CAN FD regression:
-1. With VUnit + NVC
-2. With Synopsys VCS
+To run regression, you will need Vunit and NVC simulator.
 
 Each regression run corresponds to a target from `sim/ts_sim_config.yml` file.
 
@@ -179,6 +177,9 @@ There are following RTL simulation targets available:
    - tb_rtl_big_asic_typ_compliance
    - tb_rtl_big_asic_min_compliance
    - tb_rtl_big_asic_sjw0_compliance
+   - tb_rtl_small_asic_2mbit_reference
+   - tb_rtl_medium_asic_2mbit_reference
+   - tb_rtl_big_asic_2mbit_reference
 
 There are following Xilinx Unisim gate targets available:
    - tb_gate_xilinx_medium_fpga_max_feature:
@@ -198,29 +199,6 @@ In CTU CAN FD repository root:
 
 If you run `./run.py <TARGET_NAME> --list` you will get list of all available tests
 for given target.
-
-## Running with VCS
-
-To run with VCS, you will need Tropic Square HW simulation flow, to get it do following:
-
-1. ``git clone https://github.com/Blebowski/ts-hw-scripts``
-2. ``export PATH=`pwd`/ts-hw-scripts/scripts:$PATH``
-3. Make sure you have all Python dependencies required to run `ts-hw-scripts`. See README of `ts-hw-scripts`.
-
-Then, you need `cmake` (version 3.5 or higher) and a C compiler with C++17 support
-(e.g. GCC 7.2.0 or higher).
-
-Then in CTU CAN FD repository build compliance tests:
-1. ``export TS_REPO_ROOT=`pwd` `` - Sets an important environment variable for simulation flow.
-2. ``cd test/main_tb/iso-16845-compliance-tests``
-3. ``./build.sh`` - This builds compliance tests library
-4. ``export LD_LIBRARY_PATH=`pwd`/build/Debug/src/cosimulation`` - Makes compliance library visible for VCS
-5. ``export CTU_TB_TOP_TARGET="tb_ctu_can_fd_rtl_simple"`` - Pass top target to simulation flow
-6. ``cd $TS_REPO_ROOT``
-7. ``ts_sim_run.py --recompile --clear <TARGET_NAME> /*``
-
-If you run ``ts_sim_run.py --recompile --clear <TARGET_NAME> --list-tests``` you will get list
-of available tests for given target.
 
 
 ## Development tools
