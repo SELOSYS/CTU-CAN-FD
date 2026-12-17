@@ -10,26 +10,10 @@ compile_debug: false
 
 coverage: true
 
-# Currently applies only for VCS. Enabled in GHDL!
-# Disabled for code coverage run, because PSL assertions and cover points
-# create spurious uncovered items (e.g. intermediate sub-expressions of
-# PSL statements). Such items should not be covered, often it is impossible
-# to cover them, e.g.:
-#   psl assert never (a = '1' and b = '1');
-# VCS generates uncovered item for condition "a = '1' and b = '1'". Such
-# condition would cause the assertion to fire, and it is desired it
-# never happends (thus it can't be covered). Due to these types of
-# expressions, VCS exclude file bloats!
+# Does not apply in NVC
 psl: false
 
-# VCS has a bug. When toggle coverage on VHDL design is collected,
-# and `-exitcode` switch is used, the simulation will return non-zero
-# exit code even if no assertions has failed! Simply disabling coverage
-# will make the exit code zero. We want to collect coverage, and still
-# don't want the exit code bug to corrupt our test result! CTU CAN FD
-# testbench reports all errors with "report" with error severity. These
-# are caught by the flow even without exit code check! Thus it is safe
-# to disable its check
+# Does not apply in NVC
 check_exit_code: false
 
 # This is to propagate seed to the TB
