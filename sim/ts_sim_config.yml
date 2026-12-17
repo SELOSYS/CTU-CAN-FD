@@ -179,7 +179,7 @@ targets:
             - test/slf_tb_common.yml
             - test/slf_tb_top_simple.yml
 
-    # Xilinx Gate DUT + Vunit TB
+    # Vunit TB for Xilinx gates - no DUT
     tb_ctu_can_fd_gate_vunit:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         source_list_files:
@@ -188,10 +188,8 @@ targets:
             # In "tb_top_ctu_can_fd_gates", explicit library is selected to make sure we
             # instantiate the netlist as DUT, not the RTL!
             - rtl_ctu_can_fd
-
             - tb_agents_vunit
 
-            - test/slf_gate_xilinx_netlist.yml
             - test/slf_tb_dependencies_vunit.yml
             - test/slf_tb_common.yml
             - test/slf_tb_top_gates.yml
@@ -1057,6 +1055,7 @@ targets:
     ###############################################################################################
     ###############################################################################################
     ###############################################################################################
+
     ###############################################################################################
     # Small Config
     # ASIC
@@ -1172,27 +1171,27 @@ targets:
     ###############################################################################################
 
     ###############################################################################################
-    # Medium Config
+    ###############################################################################################
+    # SMALL CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Small Config
     # FPGA
     # Maximal bit rate
-    # Feature tests and Reference tests
+    # Feature tests
     ###############################################################################################
-    tb_gate_xilinx_medium_fpga_max_feature:
+    tb_gate_xilinx_small_fpga_max_feature:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_feature_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
-            /TB_TOP_CTU_CAN_FD/test_type: feature
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
 
             # DUT generics and bit timing
-            <<: [*dut_medium, *bt_max]
-
-            # C_TECH_FPGA
-            /TB_TOP_CTU_CAN_FD/G_TECHNOLOGY: 1
+            <<: [*dut_small, *bt_max]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1201,7 +1200,11 @@ targets:
             # Clock configuration
             /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
 
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
@@ -1214,9 +1217,6 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_compliance_full_max_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
             /TB_TOP_CTU_CAN_FD/timeout: 100 ms
             /TB_TOP_CTU_CAN_FD/test_type: compliance
@@ -1235,6 +1235,7 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
@@ -1247,11 +1248,8 @@ targets:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
         test_list_file: test/tlf_compliance_full_typ_gates.yml
         generics:
-            #log_level: info
-            #error_tolerance: 0
-            #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
-            /TB_TOP_CTU_CAN_FD/timeout: 200 ms
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
             /TB_TOP_CTU_CAN_FD/test_type: compliance
 
             # DUT generics and bit timing
@@ -1259,10 +1257,6 @@ targets:
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 13
-
-            # Secondary sample point config
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
             /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
 
             # Clock configuration
@@ -1272,31 +1266,28 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
 
     ###############################################################################################
     # Small Config
     # FPGA
-    # Minimal bit rate
-    # Compliance tests
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
     ###############################################################################################
-    tb_gate_xilinx_small_fpga_min_compliance:
+    tb_gate_xilinx_small_fpga_2mbit_reference:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
-        test_list_file: test/tlf_compliance_full_min.yml
+        test_list_file: test/tlf_reference.yml
         generics:
             #log_level: info
             #error_tolerance: 0
             #debug: false
             /TB_TOP_CTU_CAN_FD/iterations: 1
-            /TB_TOP_CTU_CAN_FD/timeout: 400 ms
-            /TB_TOP_CTU_CAN_FD/test_type: compliance
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
 
             # DUT generics and bit timing
-            <<: [*dut_small, *bt_min]
-
-            # Secondary sample point config
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
-            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 255
+            <<: [*dut_small, *bt_2mbit]
 
             # Secondary sample point config
             /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
@@ -1309,7 +1300,280 @@ targets:
             vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
 
         source_list_files:
+            - test/slf_gate_xilinx_netlist_small.yml
             - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    ###############################################################################################
+    # MEDIUM CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Maximal bit rate
+    # Feature tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_max_feature:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_feature_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Maximal bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_max_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_max_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # Typical bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_typ_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_typ_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_typ]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Medium Config
+    # FPGA
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
+    ###############################################################################################
+    tb_gate_xilinx_medium_fpga_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            #log_level: info
+            #error_tolerance: 0
+            #debug: false
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+
+            # DUT generics and bit timing
+            <<: [*dut_medium, *bt_2mbit]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_medium.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    ###############################################################################################
+    # BIG CONFIG
+    ###############################################################################################
+    ###############################################################################################
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Maximal bit rate
+    # Feature tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_max_feature:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_feature_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: feature
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Maximal bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_max_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_max_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_max]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # Typical bit rate
+    # Compliance tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_typ_compliance:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_compliance_full_typ_gates.yml
+        generics:
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: compliance
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_typ]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+    ###############################################################################################
+    # Big Config
+    # FPGA
+    # 2 Mbit, 500 Kbit, 80 % sample point
+    # Reference tests
+    ###############################################################################################
+    tb_gate_xilinx_big_fpga_2mbit_reference:
+        top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
+        test_list_file: test/tlf_reference.yml
+        generics:
+            #log_level: info
+            #error_tolerance: 0
+            #debug: false
+            /TB_TOP_CTU_CAN_FD/iterations: 1
+            /TB_TOP_CTU_CAN_FD/timeout: 100 ms
+            /TB_TOP_CTU_CAN_FD/test_type: reference
+
+            # DUT generics and bit timing
+            <<: [*dut_big, *bt_2mbit]
+
+            # Secondary sample point config
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_src: 0
+            /TB_TOP_CTU_CAN_FD/cfg_ssp_offset: 3
+
+            # Clock configuration
+            /TB_TOP_CTU_CAN_FD/cfg_sys_clk_period: 10 ns
+
+        sim_options:
+            vcs: "-vhpi VCS_VHPI_COSIM_LIB:handle_register"
+
+        source_list_files:
+            - test/slf_gate_xilinx_netlist_big.yml
+            - tb_ctu_can_fd_gate_vunit
+
+
+
+
+
+
 
 
     ###############################################################################################
