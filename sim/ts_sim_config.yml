@@ -158,6 +158,7 @@ targets:
         source_list_files:
             - test/main_tb/ctu-can-verif-agents/src/slf_agents_deps_vunit.yml
             - test/main_tb/ctu-can-verif-agents/src/slf_agents.yml
+
     # RTL DUT + Vunit TB
     tb_ctu_can_fd_rtl_vunit:
         top_entity: ctu_can_fd_tb.TB_TOP_CTU_CAN_FD
@@ -187,6 +188,8 @@ targets:
             # In "tb_top_ctu_can_fd_gates", explicit library is selected to make sure we
             # instantiate the netlist as DUT, not the RTL!
             - rtl_ctu_can_fd
+
+            - tb_agents_vunit
 
             - test/slf_gate_xilinx_netlist.yml
             - test/slf_tb_dependencies_vunit.yml
