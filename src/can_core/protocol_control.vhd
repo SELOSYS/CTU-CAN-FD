@@ -188,6 +188,9 @@ entity protocol_control is
         -- HW Commands for TX Arbitrator and TXT Buffers
         txtb_hw_cmd             : out t_txtb_hw_cmd;
 
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending       : out std_logic;
+
         -- Pointer to TXT buffer memory
         txtb_ptr                : out natural range 0 to 20;
 
@@ -645,6 +648,7 @@ begin
         -- TXT Buffer, TX Arbitrator interface
         tran_frame_valid        => tran_frame_valid,        -- IN
         txtb_hw_cmd             => txtb_hw_cmd,             -- OUT
+        txtb_lock_pending       => txtb_lock_pending,       -- OUT
         txtb_ptr                => txtb_ptr,                -- OUT
         txtb_clk_en             => txtb_clk_en,             -- OUT
         tran_dlc                => tran_dlc,                -- IN

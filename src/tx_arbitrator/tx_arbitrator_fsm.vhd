@@ -120,6 +120,9 @@ entity tx_arbitrator_fsm is
         txtb_hw_cmd_lock            : in  std_logic;
         txtb_hw_cmd_unlock          : in  std_logic;
 
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending           : in  std_logic;
+
         -------------------------------------------------------------------------------------------
         -- Parity mismatch on currently validated TXT Buffer
         -------------------------------------------------------------------------------------------
@@ -200,7 +203,8 @@ begin
     -- Next state process
     -----------------------------------------------------------------------------------------------
     tx_arb_fsm_proc : process(curr_state, select_buf_avail, select_index_changed,
-        timestamp_valid, fsm_wait_state_q, parity_error_vld, txtb_hw_cmd_unlock, txtb_hw_cmd_lock)
+        timestamp_valid, fsm_wait_state_q, parity_error_vld, txtb_hw_cmd_unlock, txtb_hw_cmd_lock,
+        txtb_lock_pending)
     begin
         -- Keeping signals values to avoid latch inference
         next_state <= curr_state;
@@ -286,7 +290,7 @@ begin
                 next_state         <= s_arb_idle;
             elsif (select_index_changed = '1') then
                 next_state         <= s_arb_sel_low_ts;
-            elsif (fsm_wait_state_q = '0') then
+            elsif (fsm_wait_state_q = '0' and txtb_lock_pending = '0') then
                 next_state         <= s_arb_validated;
             end if;
 
@@ -318,7 +322,8 @@ begin
     -- TX Arbitrator FSM outputs
     -----------------------------------------------------------------------------------------------
     tx_arb_fsm_out_proc : process(curr_state, fsm_wait_state_q, timestamp_valid, txtb_hw_cmd_lock,
-        select_index_changed, select_buf_avail, parity_error_vld, txtb_hw_cmd_unlock)
+        select_index_changed, select_buf_avail, parity_error_vld, txtb_hw_cmd_unlock,
+        txtb_lock_pending)
     begin
 
         -- By default all outputs are inactive
@@ -465,7 +470,7 @@ begin
                 fsm_wait_state_d <= '1';
                 load_ts_lw_addr  <= '1';
 
-            elsif (fsm_wait_state_q = '0') then
+            elsif (fsm_wait_state_q = '0' and txtb_lock_pending = '0') then
                 if (parity_error_vld = '0') then
                     commit_dbl_bufs     <= '1';
                     frame_valid_com_set <= '1';

@@ -145,6 +145,9 @@ architecture tb of func_cov_tx_arbitrator is
     alias timestamp_valid is
         << signal .tb_top_ctu_can_fd.dut.tx_arbitrator_inst.tx_arbitrator_fsm_inst.timestamp_valid : std_logic >>;
 
+    alias txtb_lock_pending is
+        << signal .tb_top_ctu_can_fd.dut.tx_arbitrator_inst.tx_arbitrator_fsm_inst.txtb_lock_pending : std_logic >>;
+
 begin
 
     -- psl default clock is rising_edge(clk);
@@ -260,5 +263,13 @@ begin
     -- psl txt_buf_wait_till_timestamp_cov : cover
     --    {curr_state = s_arb_sel_upp_ts and fsm_wait_state_q = '0' and
     --     timestamp_valid = '0'};
+
+    -----------------------------------------------------------------------------------------------
+    -- Hazard logic
+    -----------------------------------------------------------------------------------------------
+
+    -- psl txtb_lock_pending_prevents_comit : cover
+    --   {curr_state = s_arb_sel_idw and fsm_wait_state_q = '0' and txtb_lock_pending = '1'}
+    --    report "TXTB Lock pending prevents comit of double buffers.";
 
 end architecture;
