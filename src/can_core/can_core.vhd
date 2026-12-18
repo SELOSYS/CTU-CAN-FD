@@ -210,6 +210,9 @@ entity can_core is
         -- HW Commands for TX Arbitrator and TXT Buffers
         txtb_hw_cmd             : out t_txtb_hw_cmd;
 
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending       : out std_logic;
+
         -- Selected TXT Buffer index changed
         txtb_changed            : in  std_logic;
 
@@ -538,7 +541,8 @@ begin
         tran_frame_test         => tran_frame_test,             -- IN
         tran_frame_valid        => tran_frame_valid,            -- IN
         tran_frame_parity_error => tran_frame_parity_error,     -- IN
-        txtb_hw_cmd             => txtb_hw_cmd,                 -- IN
+        txtb_hw_cmd             => txtb_hw_cmd,                 -- OUT
+        txtb_lock_pending       => txtb_lock_pending,           -- OUT
         txtb_ptr                => txtb_ptr,                    -- OUT
         txtb_clk_en             => txtb_clk_en,                 -- OUT
         txtb_changed            => txtb_changed,                -- IN
