@@ -4678,7 +4678,7 @@ package body tb_feature_test_helpers_pkg is
                 node_i := C_COM_ID_TEST_NODE_RX_TRIG_WBS_DIO_AGENT;
             end if;
         end if;
-        dio_agent_wait_rising_edge(channel, node_i);
+        dio_agent_wait_until_value(channel, node_i, '1');
     end procedure;
 
 
@@ -4693,7 +4693,7 @@ package body tb_feature_test_helpers_pkg is
         else
             node_i := C_COM_ID_DUT_NODE_TX_TRIG_DIO_AGENT;
         end if;
-        dio_agent_wait_rising_edge(channel, node_i);
+        dio_agent_wait_until_value(channel, node_i, '1');
     end procedure;
 
 
