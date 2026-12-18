@@ -352,8 +352,10 @@ begin
 
     -- <RELEASE_OFF>
 
+    -- psl default clock is rising_edge(clk_sys);
+
     -- psl no_tx_undefined_data_asrt : assert never
-    --  (tran_word_swapped(0) = 'U' or
+    --  ((tran_word_swapped(0) = 'U' or
     --   tran_word_swapped(1) = 'U' or
     --   tran_word_swapped(2) = 'U' or
     --   tran_word_swapped(3) = 'U' or
@@ -384,13 +386,8 @@ begin
     --   tran_word_swapped(28) = 'U' or
     --   tran_word_swapped(29) = 'U' or
     --   tran_word_swapped(30) = 'U' or
-    --   tran_word_swapped(31) = 'U') @rising_edge(tx_load_data_word)
+    --   tran_word_swapped(31) = 'U') and (tx_load_data_word = '1'))
     --  report "Data word for transmission shall not be undefined!";
-
-    -- Note: It is OK to clock it by tx_load_data_word to save simulation performance!
-
-
-    -- psl default clock is rising_edge(clk_sys);
 
     -- psl no_sim_tx_shift_reg_load_1_asrt : assert never
     --  (tx_load_base_id = '1' and
