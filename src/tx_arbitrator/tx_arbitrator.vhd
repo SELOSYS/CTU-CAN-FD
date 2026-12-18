@@ -174,6 +174,9 @@ entity tx_arbitrator is
         -- HW Commands from CAN Core for manipulation with TXT Buffers
         txtb_hw_cmd             : in  t_txtb_hw_cmd;
 
+        -- Lock pending indication to prevent hazards
+        txtb_lock_pending       : in  std_logic;
+
         -- Selected TXT Buffer changed in comparison to previous transmission
         txtb_changed            : out std_logic;
 
@@ -379,6 +382,7 @@ begin
         select_index_changed        => select_index_changed,        -- IN
         timestamp_valid             => timestamp_valid,             -- IN
         txtb_hw_cmd                 => txtb_hw_cmd,                 -- IN
+        txtb_lock_pending           => txtb_lock_pending,           -- IN
         txtb_parity_mismatch_vld    => txtb_parity_mismatch_vld,    -- IN
 
         load_ts_lw_addr             => load_ts_lw_addr,             -- OUT

@@ -184,6 +184,9 @@ entity protocol_control_fsm is
         -- HW Commands to TXT Buffers
         txtb_hw_cmd             : out t_txtb_hw_cmd;
 
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending       : out std_logic;
+
         -- Pointer to TXT Buffer memory
         txtb_ptr                : out natural range 0 to 20;
 
@@ -2807,6 +2810,14 @@ begin
             end if;
         end if;
     end process;
+
+    -- Hazard prevention:
+    --  A lock occuring in the next cycle must inhibit commiting double buffer metadata to
+    --  commited metadata. At the same cycle as txtb_hw_cmd_d.lock = '1', the base identifier of
+    --  already comitted frame may get loaded for transmission, therefore, the commited TXT buffer
+    --  may not change anymore!
+    txtb_lock_pending <= '1' when (txtb_hw_cmd_d.lock = '1' and ctrl_signal_upd = '1') else
+                         '0';
 
     -----------------------------------------------------------------------------------------------
     -- RX Shift register commands gating. Each command can be active only in sample point

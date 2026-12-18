@@ -122,6 +122,9 @@ entity tx_arbitrator_fsm is
         -- HW Commands from CAN Core for manipulation with TXT Buffers
         txtb_hw_cmd                 : in  t_txtb_hw_cmd;
 
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending           : in  std_logic;
+
         -------------------------------------------------------------------------------------------
         -- Parity mismatch on currently validated TXT Buffer
         -------------------------------------------------------------------------------------------
@@ -202,7 +205,7 @@ begin
     -- Next state process
     -----------------------------------------------------------------------------------------------
     tx_arb_fsm_proc : process(curr_state, txtb_hw_cmd, select_buf_avail, select_index_changed,
-        timestamp_valid, fsm_wait_state_q, parity_error_vld)
+        timestamp_valid, fsm_wait_state_q, parity_error_vld, txtb_lock_pending)
     begin
         -- Keeping signals values to avoid latch inference
         next_state <= curr_state;
@@ -288,7 +291,7 @@ begin
                 next_state         <= s_arb_idle;
             elsif (select_index_changed = '1') then
                 next_state         <= s_arb_sel_low_ts;
-            elsif (fsm_wait_state_q = '0') then
+            elsif (fsm_wait_state_q = '0' and txtb_lock_pending = '0') then
                 next_state         <= s_arb_validated;
             end if;
 
@@ -320,7 +323,7 @@ begin
     -- TX Arbitrator FSM outputs
     -----------------------------------------------------------------------------------------------
     tx_arb_fsm_out_proc : process(curr_state, fsm_wait_state_q, timestamp_valid,
-        select_index_changed, select_buf_avail, txtb_hw_cmd, parity_error_vld)
+        select_index_changed, select_buf_avail, txtb_hw_cmd, parity_error_vld, txtb_lock_pending)
     begin
 
         -- By default all outputs are inactive
@@ -467,7 +470,7 @@ begin
                 fsm_wait_state_d <= '1';
                 load_ts_lw_addr  <= '1';
 
-            elsif (fsm_wait_state_q = '0') then
+            elsif (fsm_wait_state_q = '0' and txtb_lock_pending = '0') then
                 if (parity_error_vld = '0') then
                     commit_dbl_bufs     <= '1';
                     frame_valid_com_set <= '1';
@@ -627,6 +630,12 @@ begin
   -- psl txt_buf_wait_till_timestamp_cov : cover
   --    {curr_state = s_arb_sel_upp_ts and fsm_wait_state_q = '0' and
   --     timestamp_valid = '0'};
+
+  -- Hazards
+
+  -- psl txtb_lock_pending_prevents_comit : cover
+  --   {curr_state = s_arb_sel_idw and fsm_wait_state_q = '0' and txtb_lock_pending = '1'}
+  --    report "TXTB Lock pending prevents comit of double buffers.";
 
   -----------------------------------------------------------------------------------------------
   -- Assertions
