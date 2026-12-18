@@ -957,8 +957,11 @@ begin
     -- psl default clock is rising_edge(clk_sys);
 
     -- psl read_counter_lt_rwcnt_asrt : assert never
-    --  (read_counter_q > 19)
+    --  (read_counter_q > 19) and (rx_parity_error = '0')
     -- report "Read counter higher than longest RWCNT!";
+    --
+    -- Note: When depositing parity error via test interface, the RWCNT may get changed to
+    --       corrupt this condition, but that is not bug, but consequence of bit flip.
 
     -----------------------------------------------------------------------------------------------
     -----------------------------------------------------------------------------------------------
