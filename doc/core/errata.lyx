@@ -1,5 +1,5 @@
-#LyX 2.3 created this file. For more info see http://www.lyx.org/
-\lyxformat 544
+#LyX 2.5 created this file. For more info see https://www.lyx.org/
+\lyxformat 643
 \begin_document
 \begin_header
 \save_transient_properties true
@@ -12,16 +12,19 @@
 \definecolor{gray}{RGB}{230,230, 230}
 \usepackage{subcaption}
 \usepackage{cprotect}
+% Added by lyx2lyx
+\setlength{\parskip}{\smallskipamount}
+\setlength{\parindent}{0pt}
 \end_preamble
 \use_default_options true
 \begin_modules
 customHeadersFooters
 \end_modules
-\maintain_unincluded_children false
+\maintain_unincluded_children no
 \language english
 \language_package default
-\inputencoding auto
-\fontencoding global
+\inputencoding auto-legacy
+\fontencoding auto
 \font_roman "default" "default"
 \font_sans "default" "default"
 \font_typewriter "lmtt" "default"
@@ -29,7 +32,9 @@ customHeadersFooters
 \font_default_family sfdefault
 \use_non_tex_fonts false
 \font_sc false
-\font_osf false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
 \font_sf_scale 100 100
 \font_tt_scale 100 100
 \use_microtype false
@@ -73,9 +78,19 @@ customHeadersFooters
 \use_indices false
 \paperorientation portrait
 \suppress_date false
-\justification true
-\use_refstyle 1
+\justification default
+\crossref_package refstyle
+\use_formatted_ref 0
 \use_minted 0
+\use_lineno 0
+\backgroundcolor none
+\fontcolor none
+\notefontcolor lightgray
+\boxbgcolor red
+\table_border_color default
+\table_odd_row_color default
+\table_even_row_color default
+\table_alt_row_colors_start 1
 \index Index
 \shortcut idx
 \color #008000
@@ -87,8 +102,8 @@ customHeadersFooters
 \headheight 2cm
 \secnumdepth 2
 \tocdepth 5
-\paragraph_separation skip
-\defskip smallskip
+\paragraph_separation indent
+\paragraph_indentation default
 \is_math_indent 0
 \math_numbering_side default
 \quotes_style english
@@ -96,11 +111,17 @@ customHeadersFooters
 \papercolumns 1
 \papersides 1
 \paperpagestyle headings
+\tablestyle default
 \tracking_changes false
 \output_changes true
+\change_bars false
+\postpone_fragile_content false
 \html_math_output 0
 \html_css_as_file 0
 \html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\docbook_mathml_version 0
 \end_header
 
 \begin_body
@@ -110,12 +131,10 @@ customHeadersFooters
 status open
 
 \begin_layout Plain Layout
-
 % number the pages at the beginning in roman
 \end_layout
 
 \begin_layout Plain Layout
-
 
 \backslash
 frontmatter
@@ -126,7 +145,6 @@ frontmatter
 \end_layout
 
 \begin_layout Plain Layout
-
 % Number chapters as 
 \begin_inset Quotes eld
 \end_inset
@@ -151,13 +169,11 @@ nxxx
 
 \begin_layout Plain Layout
 
-
 \backslash
 makeatletter
 \end_layout
 
 \begin_layout Plain Layout
-
 
 \backslash
 def
@@ -166,7 +182,6 @@ def
 \end_layout
 
 \begin_layout Plain Layout
-
   
 \backslash
 vspace*{50
@@ -175,7 +190,6 @@ p@}%
 \end_layout
 
 \begin_layout Plain Layout
-
   {
 \backslash
 parindent 
@@ -188,7 +202,6 @@ normalfont
 \end_layout
 
 \begin_layout Plain Layout
-
     
 \backslash
 ifnum 
@@ -199,14 +212,12 @@ m@ne
 \end_layout
 
 \begin_layout Plain Layout
-
       
 \backslash
 if@mainmatter
 \end_layout
 
 \begin_layout Plain Layout
-
         %
 \backslash
 huge
@@ -221,7 +232,6 @@ thechapter
 \end_layout
 
 \begin_layout Plain Layout
-
         
 \backslash
 Huge
@@ -236,7 +246,6 @@ space%
 \end_layout
 
 \begin_layout Plain Layout
-
         %
 \backslash
 par
@@ -245,7 +254,6 @@ nobreak
 \end_layout
 
 \begin_layout Plain Layout
-
         %
 \backslash
 vskip 20
@@ -254,21 +262,18 @@ p@
 \end_layout
 
 \begin_layout Plain Layout
-
       
 \backslash
 fi
 \end_layout
 
 \begin_layout Plain Layout
-
     
 \backslash
 fi
 \end_layout
 
 \begin_layout Plain Layout
-
     
 \backslash
 interlinepenalty
@@ -277,7 +282,6 @@ interlinepenalty
 \end_layout
 
 \begin_layout Plain Layout
-
     
 \backslash
 Huge 
@@ -290,7 +294,6 @@ nobreak
 \end_layout
 
 \begin_layout Plain Layout
-
     
 \backslash
 vskip 40
@@ -299,12 +302,10 @@ p@
 \end_layout
 
 \begin_layout Plain Layout
-
   }}
 \end_layout
 
 \begin_layout Plain Layout
-
 
 \backslash
 def
@@ -313,7 +314,6 @@ chaptername{}
 \end_layout
 
 \begin_layout Plain Layout
-
 
 \backslash
 makeatother
@@ -453,7 +453,8 @@ CTU CAN FD IP Core - Errata
 \begin_inset Text
 
 \begin_layout Plain Layout
-Version 0.3, Commit:
+Version 0.5,
+ Commit:
 \end_layout
 
 \end_inset
@@ -470,7 +471,7 @@ Version 0.3, Commit:
 \noindent
 \align center
 \begin_inset Tabular
-<lyxtabular version="3" rows="5" columns="3">
+<lyxtabular version="3" rows="6" columns="3">
 <features tabularvalignment="middle">
 <column alignment="center" valignment="top" width="1.5cm">
 <column alignment="center" valignment="top" width="2cm">
@@ -593,7 +594,7 @@ Mark Issue 5 as resolved.
 </cell>
 </row>
 <row>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -602,7 +603,7 @@ Mark Issue 5 as resolved.
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
@@ -611,11 +612,40 @@ Mark Issue 5 as resolved.
 
 \end_inset
 </cell>
-<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" usebox="none">
+<cell alignment="center" valignment="top" topline="true" leftline="true" rightline="true" usebox="none">
 \begin_inset Text
 
 \begin_layout Plain Layout
 Elaborate on the Workaround of Issue 5
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+0.5
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+18-12-2025
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" bottomline="true" leftline="true" rightline="true" color="default" usebox="none">
+\begin_inset Text
+
+\begin_layout Plain Layout
+Add Issue 6 and describe workaround
 \end_layout
 
 \end_inset
@@ -633,12 +663,10 @@ Elaborate on the Workaround of Issue 5
 status open
 
 \begin_layout Plain Layout
-
 % classis page numbering
 \end_layout
 
 \begin_layout Plain Layout
-
 
 \backslash
 mainmatter
@@ -658,8 +686,8 @@ This document describes issues found in CTU CAN FD design.
 \end_layout
 
 \begin_layout Standard
-At the time of writing this document, CTU CAN FD is primarily revisioned
- on CTU FEE Giltlab:
+At the time of writing this document,
+ CTU CAN FD is primarily revisioned on CTU FEE Giltlab:
 \end_layout
 
 \begin_layout Standard
@@ -667,7 +695,6 @@ At the time of writing this document, CTU CAN FD is primarily revisioned
 status open
 
 \begin_layout Plain Layout
-
 https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core
 \end_layout
 
@@ -685,7 +712,6 @@ Second mirror repository is on Github:
 status open
 
 \begin_layout Plain Layout
-
 https://github.com/Blebowski/CTU-CAN-FD/tree/2v5-lts
 \end_layout
 
@@ -699,8 +725,9 @@ The document classifies the issues into several severities:
 \end_layout
 
 \begin_layout Itemize
-Very low - Do not affect FW, integrated system, communication on CAN bus
- with other nodes nor CAN Compliance tests result.
+Very low - Do not affect FW,
+ integrated system,
+ communication on CAN bus with other nodes nor CAN Compliance tests result.
 \end_layout
 
 \begin_layout Itemize
@@ -722,9 +749,10 @@ High - Likely will require FW workaround to operate correctly.
 \end_layout
 
 \begin_layout Itemize
-Very High - Either requires FW workaround, or no such FW workaround is possible.
- Affects CAN bus communcication (may result in undefined behavior), and
- definitely will affect CAN Compliance test result.
+Very High - Either requires FW workaround,
+ or no such FW workaround is possible.
+ Affects CAN bus communcication (may result in undefined behavior),
+ and definitely will affect CAN Compliance test result.
 \end_layout
 
 \begin_layout Chapter*
@@ -740,7 +768,8 @@ Git
 \begin_inset space ~
 \end_inset
 
-Tag: v2.5
+Tag:
+ v2.5
 \end_layout
 
 \begin_layout Description
@@ -748,16 +777,15 @@ Git
 \begin_inset space ~
 \end_inset
 
-Hash: 859a1495
+Hash:
+ 859a1495
 \end_layout
 
 \begin_layout Standard
-The v2.5 GIT tag was used to create a 2v5-lts GIT branch to maintain 2v5
- release.
- 2v5-lts branch contains equal HW design as v2.5 GIT tag, but with testbench
- improvements to achieve higher code coverage in CTU CAN FD verification.
- 2v5-lts is a branch where potential ECO fixes for issues described in this
- section can be applied.
+The v2.5 GIT tag was used to create a 2v5-lts GIT branch to maintain 2v5 release.
+ 2v5-lts branch contains equal HW design as v2.5 GIT tag,
+ but with testbench improvements to achieve higher code coverage in CTU CAN FD verification.
+ 2v5-lts is a branch where potential ECO fixes for issues described in this section can be applied.
 \end_layout
 
 \begin_layout Description
@@ -765,7 +793,8 @@ Git
 \begin_inset space ~
 \end_inset
 
-Tag: v2.5.1
+Tag:
+ v2.5.1
 \end_layout
 
 \begin_layout Description
@@ -773,12 +802,14 @@ Git
 \begin_inset space ~
 \end_inset
 
-Hash: 27efaafa
+Hash:
+ 27efaafa
 \end_layout
 
 \begin_layout Standard
 The v2.5.1 GIT tag was used to 2v5-lts branch.
- This tag contains fixes of Issue 2, Issue 3 and Issue 4.
+ This tag contains fixes of Issue 2,
+ Issue 3 and Issue 4.
  This tag still contains Issue 1 and Issue 5.
  Issue 1 is resolved in the 2v5-lts branch after the v2.5.1 commit.
  Issue 5 is not yet resolved.
@@ -796,20 +827,24 @@ Issue 1
 \end_layout
 
 \begin_layout Description
-Type: Documentation inconsistency
+Type:
+ Documentation inconsistency
 \end_layout
 
 \begin_layout Description
-Severity: Very low
+Severity:
+ Very low
 \end_layout
 
 \begin_layout Description
-Description: MODE[SAM] (self-acknowledge mode) is present in the datasheet
- in 2v5-lts branch, but this mode is not implemented in CTU CAN FD HW.
+Description:
+ MODE[SAM] (self-acknowledge mode) is present in the datasheet in 2v5-lts branch,
+ but this mode is not implemented in CTU CAN FD HW.
 \end_layout
 
 \begin_layout Description
-Consequence: None
+Consequence:
+ None
 \end_layout
 
 \begin_layout Description
@@ -825,7 +860,9 @@ later
 \begin_inset space ~
 \end_inset
 
-development: Currently, the Self-acknowledge mode is implemented in 
+development:
+ Currently,
+ the Self-acknowledge mode is implemented in 
 \begin_inset Quotes eld
 \end_inset
 
@@ -833,14 +870,13 @@ development: Currently, the Self-acknowledge mode is implemented in
 \begin_inset Quotes erd
 \end_inset
 
- branch towards 2.6 release in GIT commit: 
+ branch towards 2.6 release in GIT commit:
+ 
 \begin_inset Flex URL
 status open
 
 \begin_layout Plain Layout
-
-https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/0075b8e1a2cdefb5ce89eb8
-25525ab218e26fa94
+https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/0075b8e1a2cdefb5ce89eb825525ab218e26fa94
 \end_layout
 
 \end_inset
@@ -849,11 +885,12 @@ https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/0075b8e1a2cdefb5ce89
 \end_layout
 
 \begin_layout Description
-Workaround: None needed.
+Workaround:
+ None needed.
  MODE[SAM] behaves as a R/W bit with no effect.
- It is enough to make it reserved and remove the Datasheet section with
- Self-acknowledge mode.
- Simply, Self-acknowledge mode is not implemented in 2.5
+ It is enough to make it reserved and remove the Datasheet section with Self-acknowledge mode.
+ Simply,
+ Self-acknowledge mode is not implemented in 2.5
 \end_layout
 
 \begin_layout Description
@@ -861,7 +898,8 @@ ECO
 \begin_inset space ~
 \end_inset
 
-fixable: Not applicable
+fixable:
+ Not applicable
 \end_layout
 
 \begin_layout Description
@@ -869,8 +907,8 @@ Next
 \begin_inset space ~
 \end_inset
 
-steps: Will push a fix in 2v5-lts branch that makes the datasheet documentation
- constistent with real HW.
+steps:
+ Will push a fix in 2v5-lts branch that makes the datasheet documentation constistent with real HW.
 \end_layout
 
 \begin_layout Description
@@ -878,14 +916,13 @@ Fixed
 \begin_inset space ~
 \end_inset
 
-in: 
+in:
+ 
 \begin_inset Flex URL
 status open
 
 \begin_layout Plain Layout
-
-https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/a4809536e83cac2f56e4328
-99d807096fcf7f43b
+https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/a4809536e83cac2f56e432899d807096fcf7f43b
 \end_layout
 
 \end_inset
@@ -905,24 +942,27 @@ Issue 2
 \end_layout
 
 \begin_layout Description
-Type: Bug
+Type:
+ Bug
 \end_layout
 
 \begin_layout Description
-Severity: Low
+Severity:
+ Low
 \end_layout
 
 \begin_layout Description
-Description: An incorrect reset source is used for registers holding STATUS[TXPE
-] and STATUS[TXDPE] bits.
+Description:
+ An incorrect reset source is used for registers holding STATUS[TXPE] and STATUS[TXDPE] bits.
 \end_layout
 
 \begin_layout Description
-Consequence: When either of STATUS[TXPE], STATUS[TXDPE] bits is set as a
- result of parity error in TXT Buffers, then issuing Soft reset (writing
- MODE[RST] = 1) will not clear these flags.
- The correct behavior is, that issuing Soft reset shall clear all bits of
- Register map into their reset value.
+Consequence:
+ When either of STATUS[TXPE],
+ STATUS[TXDPE] bits is set as a result of parity error in TXT Buffers,
+ then issuing Soft reset (writing MODE[RST] = 1) will not clear these flags.
+ The correct behavior is,
+ that issuing Soft reset shall clear all bits of Register map into their reset value.
 \end_layout
 
 \begin_layout Description
@@ -938,15 +978,19 @@ later
 \begin_inset space ~
 \end_inset
 
-development: Not yet, planned for v2.6 release.
+development:
+ Not yet,
+ planned for v2.6 release.
 \end_layout
 
 \begin_layout Description
-Workaround: None should be needed in FW.
+Workaround:
+ None should be needed in FW.
 \end_layout
 
 \begin_layout Description
-ECO_fixable: Definitely yes
+ECO_fixable:
+ Definitely yes
 \end_layout
 
 \begin_layout Description
@@ -954,8 +998,10 @@ Next
 \begin_inset space ~
 \end_inset
 
-steps: Will fix in the 2.6.
- If needed, RTL change can be pushed into 2v5-lts for ECO.
+steps:
+ Will fix in the 2.6.
+ If needed,
+ RTL change can be pushed into 2v5-lts for ECO.
 \end_layout
 
 \begin_layout Description
@@ -963,7 +1009,8 @@ Fixed
 \begin_inset space ~
 \end_inset
 
-in: 2.5.1 
+in:
+ 2.5.1 
 \end_layout
 
 \begin_layout Standard
@@ -978,18 +1025,19 @@ Issue 3
 \end_layout
 
 \begin_layout Description
-Type: Bug
+Type:
+ Bug
 \end_layout
 
 \begin_layout Description
-Severity: Medium
+Severity:
+ Medium
 \end_layout
 
 \begin_layout Description
-Description: CTU CAN FD does not detect bit error when bit error occurs
- during last bit of CRC of CAN FD frame with Secondary sampling point enabled,
- and configured to be between regular sampling point and end of the last
- CRC bit.
+Description:
+ CTU CAN FD does not detect bit error when bit error occurs during last bit of CRC of CAN FD frame with Secondary sampling point enabled,
+ and configured to be between regular sampling point and end of the last CRC bit.
  According to section 11.3.3 of 
 \begin_inset CommandInset citation
 LatexCommand cite
@@ -998,10 +1046,11 @@ literal "false"
 
 \end_inset
 
-, if a bit error is detected with secondary sampling point, the IUT shall
- react to this bit error in the follow-up regular sample point.
- When such bit error occurs in the last bit of CRC, and the Secondary sample
- point is configured to be 
+,
+ if a bit error is detected with secondary sampling point,
+ the IUT shall react to this bit error in the follow-up regular sample point.
+ When such bit error occurs in the last bit of CRC,
+ and the Secondary sample point is configured to be 
 \begin_inset Quotes eld
 \end_inset
 
@@ -1009,16 +1058,18 @@ later
 \begin_inset Quotes erd
 \end_inset
 
- than regular sample point (the SSP for last CRC bit occurs from SP of last
- bit of CRC until SP of CRC delimiter), then CTU CAN FD will not detect
- this bit error, and will continue with regular transmission.
+ than regular sample point (the SSP for last CRC bit occurs from SP of last bit of CRC until SP of CRC delimiter),
+ then CTU CAN FD will not detect this bit error,
+ and will continue with regular transmission.
 \end_layout
 
 \begin_layout Description
-Consequence: Consequence on real bus operation is minimal.
+Consequence:
+ Consequence on real bus operation is minimal.
  It is a single bit where CTU CAN FD does not detect local disturbance,
  thus the error detection capabilites are only negligibly worsened.
- Further, 
+ Further,
+ 
 \begin_inset CommandInset citation
 LatexCommand cite
 key "key-1"
@@ -1026,8 +1077,9 @@ literal "false"
 
 \end_inset
 
- defines, that from Sample point of CRC delimiter, the IUT may optionally
- decide to 
+ defines,
+ that from Sample point of CRC delimiter,
+ the IUT may optionally decide to 
 \begin_inset Quotes eld
 \end_inset
 
@@ -1049,8 +1101,8 @@ on-the-fly
 \begin_inset Newline newline
 \end_inset
 
-No FW workaround is needed, and communication with other nodes on CAN bus
- is not affected beyond negligible reduction in error detection capabilites.
+No FW workaround is needed,
+ and communication with other nodes on CAN bus is not affected beyond negligible reduction in error detection capabilites.
  
 \begin_inset Newline newline
 \end_inset
@@ -1065,8 +1117,7 @@ literal "false"
 
  have a test that is close to the scenario above.
  The test is 8.8.2.4.
- This test invokes bit error in last bit of CRC and delays the received
- bit sequence by 1 or 2 Data bit times (
+ This test invokes bit error in last bit of CRC and delays the received bit sequence by 1 or 2 Data bit times (
 \series bold
 \shape italic
 d
@@ -1082,8 +1133,8 @@ regular
 \end_inset
 
  data sample point (see test 8.8.2.4).
- Together with measured Transmitter delay, the overall position of SSP from
- start of CRC delimiter bit will be:
+ Together with measured Transmitter delay,
+ the overall position of SSP from start of CRC delimiter bit will be:
 \begin_inset Newline newline
 \end_inset
 
@@ -1097,8 +1148,7 @@ d
 \begin_inset Newline newline
 \end_inset
 
-Then the sample point detecting the bit error will occur in the sample point
- of BRS (at the moment of switching bit-rate back to nominal).
+Then the sample point detecting the bit error will occur in the sample point of BRS (at the moment of switching bit-rate back to nominal).
  
 \begin_inset CommandInset citation
 LatexCommand cite
@@ -1107,9 +1157,9 @@ literal "false"
 
 \end_inset
 
- defines that bit errors that are detected by SSP of previous bits beyond
- this moment, shall be ignored (only optionally can be reacted to), see
- figures 25 and 26 in 
+ defines that bit errors that are detected by SSP of previous bits beyond this moment,
+ shall be ignored (only optionally can be reacted to),
+ see figures 25 and 26 in 
 \begin_inset CommandInset citation
 LatexCommand cite
 key "key-1"
@@ -1118,9 +1168,11 @@ literal "false"
 \end_inset
 
 .
- The 8.8.2.4 test verifies this scenario, and it expects that IUT shall ignore
- such bit error, not transmit any error frame.
- CTU CAN FD passes this test, and does not transmit any error frame.
+ The 8.8.2.4 test verifies this scenario,
+ and it expects that IUT shall ignore such bit error,
+ not transmit any error frame.
+ CTU CAN FD passes this test,
+ and does not transmit any error frame.
 \begin_inset Newline newline
 \end_inset
 
@@ -1131,22 +1183,22 @@ d
 \series default
 \shape default
 ) would be small (e.g.
- just 1 Data time quanta), and SSP offset would be configured similar to
- regular sample point.
- Then, if the Secondary sampling point is enabled (SSP_CFG=SSP_SRC_MEAS_N_OFFSET
-), and bit error occurs in the last bit of CRC, CTU CAN FD will not recognize
- bit error in the sample point of last CRC bit (since SSP offset is configured
- equal to regular sample point).
- The CTU CAN FD shall recognize such error in the next regular sample point
- (sample point of CRC delimiter), and react with error frame from start
- of ACK bit.
- CTU CAN FD does not detect such error, nor transitts the error frame.
+ just 1 Data time quanta),
+ and SSP offset would be configured similar to regular sample point.
+ Then,
+ if the Secondary sampling point is enabled (SSP_CFG=SSP_SRC_MEAS_N_OFFSET),
+ and bit error occurs in the last bit of CRC,
+ CTU CAN FD will not recognize bit error in the sample point of last CRC bit (since SSP offset is configured equal to regular sample point).
+ The CTU CAN FD shall recognize such error in the next regular sample point (sample point of CRC delimiter),
+ and react with error frame from start of ACK bit.
+ CTU CAN FD does not detect such error,
+ nor transitts the error frame.
  This is a bug.
 \begin_inset Newline newline
 \end_inset
 
-Compliance tests do not verify such scenario, and thus the bug was not discovere
-d.
+Compliance tests do not verify such scenario,
+ and thus the bug was not discovered.
  If Certification does only execute tests according to 
 \begin_inset CommandInset citation
 LatexCommand cite
@@ -1155,8 +1207,8 @@ literal "false"
 
 \end_inset
 
-, then the bug will possibly not result in CAN Compliance certification
- failing.
+,
+ then the bug will possibly not result in CAN Compliance certification failing.
  If the Certification authority does 
 \begin_inset Quotes eld
 \end_inset
@@ -1165,10 +1217,9 @@ extra tests
 \begin_inset Quotes erd
 \end_inset
 
- to verify such functionality, this issue can affect CAN Compliance certificatio
-n results.
- Other compliance tests do not verify Secondary sample point in the last
- bit of CRC.
+ to verify such functionality,
+ this issue can affect CAN Compliance certification results.
+ Other compliance tests do not verify Secondary sample point in the last bit of CRC.
 \end_layout
 
 \begin_layout Description
@@ -1184,14 +1235,16 @@ later
 \begin_inset space ~
 \end_inset
 
-development: Not yet, planned for v2.6 release.
+development:
+ Not yet,
+ planned for v2.6 release.
 \end_layout
 
 \begin_layout Description
-Workaround: None is possible on FW level.
- The issue does not occur when SSP is disabled (SSP_CFG=NO_SSP), but such
- setting may be too limiting since CAN FD nodes are required to implement
- secondary sample point.
+Workaround:
+ None is possible on FW level.
+ The issue does not occur when SSP is disabled (SSP_CFG=NO_SSP),
+ but such setting may be too limiting since CAN FD nodes are required to implement secondary sample point.
 \end_layout
 
 \begin_layout Description
@@ -1199,10 +1252,12 @@ ECO
 \begin_inset space ~
 \end_inset
 
-fixable: Likely yes, the change should be couple of gates in output decoder
- of Protocol control FSM.
+fixable:
+ Likely yes,
+ the change should be couple of gates in output decoder of Protocol control FSM.
  I estimate incremental synthesis will be able to do ECO.
- Plausibility depends on spare gates used in the design (amount, location,
+ Plausibility depends on spare gates used in the design (amount,
+ location,
  etc...).
 \end_layout
 
@@ -1211,8 +1266,10 @@ Next
 \begin_inset space ~
 \end_inset
 
-steps: Will be fixed in 2.6.
- If needed, RTL change can be pushed into 2v5-lts for ECO.
+steps:
+ Will be fixed in 2.6.
+ If needed,
+ RTL change can be pushed into 2v5-lts for ECO.
 \end_layout
 
 \begin_layout Description
@@ -1220,7 +1277,8 @@ Fixed
 \begin_inset space ~
 \end_inset
 
-in: 2.5.1
+in:
+ 2.5.1
 \end_layout
 
 \begin_layout Standard
@@ -1235,24 +1293,27 @@ Issue 4
 \end_layout
 
 \begin_layout Description
-Type: Bug
+Type:
+ Bug
 \end_layout
 
 \begin_layout Description
-Severity: Medium
+Severity:
+ Medium
 \end_layout
 
 \begin_layout Description
-Description: When CTU CAN FD operates in Loopback mode (SETTINGS[ILBP] =
- 1) and a bit error occurs during last bit of DLC when CTU CAN FD is transmittin
-g a CAN Frame, then CTU CAN FD will not revert the write pointer in RX Buffer
- FIFO, and result in inconsistent RX Buffer FIFO write pointer.
+Description:
+ When CTU CAN FD operates in Loopback mode (SETTINGS[ILBP] = 1) and a bit error occurs during last bit of DLC when CTU CAN FD is transmitting a CAN Frame,
+ then CTU CAN FD will not revert the write pointer in RX Buffer FIFO,
+ and result in inconsistent RX Buffer FIFO write pointer.
 \end_layout
 
 \begin_layout Description
-Consequence: In this scenario, the write pointer of RX Buffer FIFO will
- get corrupted, and will require RX Buffer FIFO Flush to become consistent
- again.
+Consequence:
+ In this scenario,
+ the write pointer of RX Buffer FIFO will get corrupted,
+ and will require RX Buffer FIFO Flush to become consistent again.
  The bug does not affect communication on CAN bus with other nodes.
  The bug does not affect CAN Compliance certification.
 \end_layout
@@ -1270,7 +1331,8 @@ later
 \begin_inset space ~
 \end_inset
 
-development: Fixed in 
+development:
+ Fixed in 
 \begin_inset Quotes eld
 \end_inset
 
@@ -1278,14 +1340,13 @@ development: Fixed in
 \begin_inset Quotes erd
 \end_inset
 
- branch towards 2.6 release in GIT commit: 
+ branch towards 2.6 release in GIT commit:
+ 
 \begin_inset Flex URL
 status open
 
 \begin_layout Plain Layout
-
-https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/46cffe5b1ff77c299bc0067
-c3fb2f92c74f63a98
+https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/46cffe5b1ff77c299bc0067c3fb2f92c74f63a98
 \end_layout
 
 \end_inset
@@ -1294,7 +1355,8 @@ c3fb2f92c74f63a98
 \end_layout
 
 \begin_layout Description
-Workaround: There are several possible options on FW level (mutually exclusive):
+Workaround:
+ There are several possible options on FW level (mutually exclusive):
 \end_layout
 
 \begin_layout Enumerate
@@ -1302,15 +1364,16 @@ Not use Loopback mode (keep SETTINGS[ILBP] = 0).
 \end_layout
 
 \begin_layout Enumerate
-If using Loopback mode (SETTINGS[ILBP] = 1), then upon any error frame that
- occurs in Contrrol field, issue RX Buffer Flush (writing COMMAND[RRB]=1).
+If using Loopback mode (SETTINGS[ILBP] = 1),
+ then upon any error frame that occurs in Contrrol field,
+ issue RX Buffer Flush (writing COMMAND[RRB]=1).
  Error frame occurence can be recognized by BEI interrupt.
- If Interrupt service routine of detects such interrupt, it can read ERR_CAPT
- register to determine type and position of Error.
- If it detects Bit Error during Control field (see description of ERR_CAPT
- register), it may issue Flush.
- If CAN frames are properly read by FW, this work-around will probably not
- cause any CAN frames to be dropped.
+ If Interrupt service routine of detects such interrupt,
+ it can read ERR_CAPT register to determine type and position of Error.
+ If it detects Bit Error during Control field (see description of ERR_CAPT register),
+ it may issue Flush.
+ If CAN frames are properly read by FW,
+ this work-around will probably not cause any CAN frames to be dropped.
 \end_layout
 
 \begin_layout Description
@@ -1318,10 +1381,12 @@ ECO
 \begin_inset space ~
 \end_inset
 
-fixable: Likely yes, the change should be coupl of gates in output decoder
- of RX Buffer FSM.
+fixable:
+ Likely yes,
+ the change should be coupl of gates in output decoder of RX Buffer FSM.
  I estimate incremental synthesis will be able to do ECO.
- Plausibility depends on spare gates used in the design (amount, location,
+ Plausibility depends on spare gates used in the design (amount,
+ location,
  etc...) .
 \end_layout
 
@@ -1330,8 +1395,10 @@ Next
 \begin_inset space ~
 \end_inset
 
-steps: Will be fixed in 2.6.
- If needed, RTL change can be pushed into 2v5-lts for ECO.
+steps:
+ Will be fixed in 2.6.
+ If needed,
+ RTL change can be pushed into 2v5-lts for ECO.
 \end_layout
 
 \begin_layout Description
@@ -1339,7 +1406,8 @@ Fixed
 \begin_inset space ~
 \end_inset
 
-in: 2.5.1
+in:
+ 2.5.1
 \end_layout
 
 \begin_layout Standard
@@ -1354,25 +1422,26 @@ Issue 5
 \end_layout
 
 \begin_layout Description
-Type: Bug
+Type:
+ Bug
 \end_layout
 
 \begin_layout Description
-Severity: Medium
+Severity:
+ Medium
 \end_layout
 
 \begin_layout Description
-Description: When CTU CAN FD operates in MODE[BMM] = 1 (Bus Monitoring Mode),
- it will fail to receive frames when there are multiple nodes on the bus
- that are sending ACKs to each other.
- CTU CAN FD will be able to receive the frame only if there is only one
- other node sending the CAN Frame.
+Description:
+ When CTU CAN FD operates in MODE[BMM] = 1 (Bus Monitoring Mode),
+ it will fail to receive frames when there are multiple nodes on the bus that are sending ACKs to each other.
+ CTU CAN FD will be able to receive the frame only if there is only one other node sending the CAN Frame.
 \end_layout
 
 \begin_layout Description
-Consequence: Bus Monitoring Mode is not working properly.
- The use-case of recording what is happening on the CAN bus without affecting
- it is compromised.
+Consequence:
+ Bus Monitoring Mode is not working properly.
+ The use-case of recording what is happening on the CAN bus without affecting it is compromised.
  The bug does not affect CAN Compliance certication
 \end_layout
 
@@ -1389,14 +1458,14 @@ later
 \begin_inset space ~
 \end_inset
 
-development: Fixed in master branch towards 2.7 release in GIT commit: 
+development:
+ Fixed in master branch towards 2.7 release in GIT commit:
+ 
 \begin_inset Flex URL
 status open
 
 \begin_layout Plain Layout
-
-https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/386337e8dcbb2eddfcbd48b
-84ebabb4310ff2e1c
+https://gitlab.fel.cvut.cz/canbus/ctucanfd_ip_core/-/commit/386337e8dcbb2eddfcbd48b84ebabb4310ff2e1c
 \end_layout
 
 \end_inset
@@ -1409,7 +1478,8 @@ ECO
 \begin_inset space ~
 \end_inset
 
-fixable: Likely yes.
+fixable:
+ Likely yes.
  It is just a couple of gates.
 \end_layout
 
@@ -1418,9 +1488,11 @@ Next
 \begin_inset space ~
 \end_inset
 
-steps: Can be ported to 2v5-lts and tagged with v2.5.2.
+steps:
+ Can be ported to 2v5-lts and tagged with v2.5.2.
  An ECO can be made from v2.5.2.
- Alternatively, MODE[BMM] can be removed from the documentation.
+ Alternatively,
+ MODE[BMM] can be removed from the documentation.
 \end_layout
 
 \begin_layout Description
@@ -1428,7 +1500,8 @@ Fixed
 \begin_inset space ~
 \end_inset
 
-in: 2.5.2 - Applied fix to be ECOed
+in:
+ 2.5.2 - Applied fix to be ECOed
 \end_layout
 
 \begin_layout Subsection*
@@ -1436,10 +1509,10 @@ Workaround in SW
 \end_layout
 
 \begin_layout Standard
-If CTU CAN FD version 2.5 or 2.5.1 was manufactured, the MODE[BMM] bit does
- not work correctly.
- For these versions, it is recommended not to include MODE[BMM] in documentation
- of product that contains CTU CAN FD.
+If CTU CAN FD version 2.5 or 2.5.1 was manufactured,
+ the MODE[BMM] bit does not work correctly.
+ For these versions,
+ it is recommended not to include MODE[BMM] in documentation of product that contains CTU CAN FD.
  It is still possible to get the functionality of 
 \begin_inset Quotes eld
 \end_inset
@@ -1448,9 +1521,10 @@ passive CAN bus logging
 \begin_inset Quotes erd
 \end_inset
 
-, via SW workaround.
- To get this functionality, the integrating system can apply following workaroun
-d:
+,
+ via SW workaround.
+ To get this functionality,
+ the integrating system can apply following workaround:
 \end_layout
 
 \begin_layout Itemize
@@ -1472,7 +1546,8 @@ affect the bus
 \begin_inset Quotes erd
 \end_inset
 
-, it shall not transmit Error frames nor Overload frames.
+,
+ it shall not transmit Error frames nor Overload frames.
 \end_layout
 
 \begin_layout Itemize
@@ -1485,7 +1560,8 @@ affect the bus
 \begin_inset Quotes erd
 \end_inset
 
-, it shall not send dominant ACK bits.
+,
+ it shall not send dominant ACK bits.
 \end_layout
 
 \begin_layout Itemize
@@ -1493,10 +1569,9 @@ Not transmit any CAN frames.
 \end_layout
 
 \begin_layout Standard
-These countermeasures should be sufficient for CTU CAN FD not to affect
- the bus.
- If there is not enough confidence, you can disconnect CAN_TX pin from physical
- propagation to the bus.
+These countermeasures should be sufficient for CTU CAN FD not to affect the bus.
+ If there is not enough confidence,
+ you can disconnect CAN_TX pin from physical propagation to the bus.
  There are number of different ways of how to do this:
 \end_layout
 
@@ -1525,6 +1600,152 @@ If it is desirable to be able to record also CAN frames without acknowledge,
 MODE[STM]=1
 \end_layout
 
+\begin_layout Standard
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section*
+Issue 6
+\end_layout
+
+\begin_layout Description
+Type:
+ Bug
+\end_layout
+
+\begin_layout Description
+Severity:
+ Medium
+\end_layout
+
+\begin_layout Description
+Description:
+ The issue occurs under following conditions that must happen simultaneously:
+\end_layout
+
+\begin_layout Itemize
+TXT Buffer in Ready state (A)
+\end_layout
+
+\begin_layout Itemize
+Another TXT buffer (B) with higher priority than A
+\end_layout
+
+\begin_layout Itemize
+Bus is idle,
+ CTU CAN FD is in third bit of intermission or last bit of suspend transmission
+\end_layout
+
+\begin_layout Itemize
+Another node starts transmission of frame (therefore CTU CAN FD receives its SOF bit and continues transmitting from first bit of Base identifier)
+\end_layout
+
+\begin_layout Itemize
+TXT Buffer B becomes Ready and is selected for transmssion (its TXT Buffer validation ends) exactly at the same cycle as is sample point of the currently received SOF bit from another node
+\end_layout
+
+\begin_layout Description
+Consequence:
+ CTU CAN FD transmits identifier of frame from TXT Buffer A,
+ but rest of the frame from TXT Buffer B,
+ therefore transmitting inconsistent frame.
+\end_layout
+
+\begin_layout Description
+Fixed
+\begin_inset space ~
+\end_inset
+
+in
+\begin_inset space ~
+\end_inset
+
+later
+\begin_inset space ~
+\end_inset
+
+development:
+ To be fixed in master branch towards 3.0 release.
+\end_layout
+
+\begin_layout Description
+ECO
+\begin_inset space ~
+\end_inset
+
+fixable:
+ Likely yes.
+\end_layout
+
+\begin_layout Description
+Next
+\begin_inset space ~
+\end_inset
+
+steps:
+ Can be ported to 2v5-lts and tagged with v2.5.3.
+\end_layout
+
+\begin_layout Description
+Fixed
+\begin_inset space ~
+\end_inset
+
+in:
+ 2.5.3 - Applied fix and added reproducer test
+\end_layout
+
+\begin_layout Subsection*
+Workaround in SW
+\end_layout
+
+\begin_layout Standard
+The issue can be worked around in SW.
+ The SW shal not issue Set_Ready command to a higher priority TXT Buffer (B) when another lower priority TXT Buffer (A) is in Ready state.
+ If SW needs to issue a Set_Ready command to a TXT Buffer B,
+ but previously it has set TXT Buffer (A) to 
+\begin_inset Quotes eld
+\end_inset
+
+Ready
+\begin_inset Quotes erd
+\end_inset
+
+ state,
+ it is likely that the SW intetion was to first transmit the frame from TXT Buffer A.
+ Then the SW shall wait until the TXT Buffer A becomes TX in Progress,
+ and issue Set_Ready to TXT Buffer B only then.
+ Therefore,
+ once a SW sets TXT Buffer as 
+\begin_inset Quotes eld
+\end_inset
+
+Ready
+\begin_inset Quotes erd
+\end_inset
+
+ it shall not attempt to 
+\begin_inset Quotes eld
+\end_inset
+
+preempt
+\begin_inset Quotes erd
+\end_inset
+
+ it by putting another higher priority TXT Buffer to 
+\begin_inset Quotes eld
+\end_inset
+
+Ready
+\begin_inset Quotes erd
+\end_inset
+
+.
+\end_layout
+
 \begin_layout Bibliography
 \begin_inset CommandInset bibitem
 LatexCommand bibitem
@@ -1532,8 +1753,12 @@ key "key-1"
 
 \end_inset
 
-ISO 11898-1, 2015, Road vehicles — Controller area network (CAN) — Part
- 1: Data link layer and physical signalling
+ISO 11898-1,
+ 2015,
+ Road vehicles —
+ Controller area network (CAN) —
+ Part 1:
+ Data link layer and physical signalling
 \end_layout
 
 \begin_layout Bibliography
@@ -1543,8 +1768,12 @@ key "key-3"
 
 \end_inset
 
-ISO 16845-1, 2016, Road vehicles — Controller area network (CAN) conformance
- test plan — Part 1: Data link layer and physical signalling
+ISO 16845-1,
+ 2016,
+ Road vehicles —
+ Controller area network (CAN) conformance test plan —
+ Part 1:
+ Data link layer and physical signalling
 \end_layout
 
 \end_body
