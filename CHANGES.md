@@ -29,6 +29,8 @@
   no impact on user.
 - **BREAKING CHANGE**: RTL `test_probe` signal was split into three separate
   signals prefixed with `tp_*`.
+- Fixed a bug where a frame could be transmitted from one TXT Buffer, but
+  identifier picked from another TXT Buffer, #975
 
 ## Version 2.7 - 7.1.2026
 - RTL: Optimized to remove dead-code and unreachable code

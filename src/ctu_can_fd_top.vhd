@@ -386,6 +386,9 @@ architecture rtl of ctu_can_fd_top is
     -- HW Commands
     signal txtb_hw_cmd                      :    t_txtb_hw_cmd;
 
+    -- Lock pending indicator to prevent hazards
+    signal txtb_lock_pending                :    std_logic;
+
     -----------------------------------------------------------------------------------------------
     -- TXT Buffers <-> TX Arbitrator
     -----------------------------------------------------------------------------------------------
@@ -1026,6 +1029,7 @@ begin
         tran_frame_valid                => tran_frame_valid,                -- OUT
         tran_frame_parity_error         => tran_frame_parity_error,         -- OUT
         txtb_hw_cmd                     => txtb_hw_cmd,                     -- IN
+        txtb_lock_pending               => txtb_lock_pending,               -- IN
         txtb_changed                    => txtb_changed,                    -- OUT
         txtb_hw_cmd_cs                  => txtb_hw_cmd_cs,                  -- OUT
         txtb_ptr                        => txtb_ptr,                        -- IN
@@ -1253,6 +1257,7 @@ begin
         tran_frame_valid                => tran_frame_valid,                        -- IN
         tran_frame_parity_error         => tran_frame_parity_error,                 -- IN
         txtb_hw_cmd                     => txtb_hw_cmd,                             -- OUT
+        txtb_lock_pending               => txtb_lock_pending,                       -- OUT
         txtb_changed                    => txtb_changed,                            -- IN
         txtb_ptr                        => txtb_ptr,                                -- OUT
         txtb_clk_en                     => txtb_clk_en,                             -- OUT
