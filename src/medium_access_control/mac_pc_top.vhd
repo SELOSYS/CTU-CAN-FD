@@ -149,7 +149,7 @@ entity mac_pc_top is
 
         -- Clear enable for SETTINGS[ENA]
         mr_settings_ena_clr_ena : out std_logic;
-        
+
         -- Protocol control debug information
         pc_dbg                  : out t_protocol_control_dbg;
 
@@ -188,6 +188,9 @@ entity mac_pc_top is
 
         -- HW Commands for TX Arbitrator and TXT Buffers
         txtb_hw_cmd             : out t_txtb_hw_cmd;
+
+        -- Lock pending indicator to prevent hazards
+        txtb_lock_pending       : out std_logic;
 
         -- Pointer to TXT buffer memory
         txtb_ptr                : out natural range 0 to 20;
@@ -613,7 +616,7 @@ begin
 
         mr_status_pexs          => mr_status_pexs,          -- OUT
         mr_settings_ena_clr_ena => mr_settings_ena_clr_ena, -- OUT
-        
+
         pc_dbg                  => pc_dbg_i,                -- OUT
 
         -- Data-path interface
@@ -630,6 +633,7 @@ begin
         -- TXT Buffer, TX Arbitrator interface
         tran_frame_valid        => tran_frame_valid,        -- IN
         txtb_hw_cmd             => txtb_hw_cmd,             -- OUT
+        txtb_lock_pending       => txtb_lock_pending,       -- OUT
         txtb_ptr                => txtb_ptr,                -- OUT
         txtb_clk_en             => txtb_clk_en,             -- OUT
         tran_dlc                => tran_dlc,                -- IN
