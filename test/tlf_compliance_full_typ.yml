@@ -14,29 +14,6 @@
 tests:
     - name: demo
 
-    ###########################################################################
-    # The following tests take long time in various configurations,
-    # Therefore, we put them to the beginning to avoid waiting for them
-    # at the end of parallel runs, and therefore reduce duration of parallel runs!
-    ###########################################################################
-    - name: iso_7_2_4
-      generics:
-        /TB_TOP_CTU_CAN_FD/timeout: 2000 ms
-    - name: iso_7_2_4_a
-      generics:
-        /TB_TOP_CTU_CAN_FD/timeout: 2000 ms
-    - name: iso_7_2_4_b
-      generics:
-        /TB_TOP_CTU_CAN_FD/timeout: 2000 ms
-
-    - name: iso_8_2_8
-      generics:
-        /TB_TOP_CTU_CAN_FD/timeout: 2000 ms
-
-    ###########################################################################
-    # The following tests are ordered as in ISO 16845
-    ###########################################################################
-
     - name: iso_7_1_1
     - name: iso_7_1_2
     - name: iso_7_1_3
@@ -63,6 +40,47 @@ tests:
     - name: iso_7_2_3
     - name: iso_7_2_3_a
     - name: iso_7_2_3_b
+
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 1
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 1
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 2
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 2
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 3
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 3
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 4
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 4
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 5
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 5
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 6
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 6
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 7
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 7
+    - name: iso_7_2_4
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 250 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 8
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 8
 
     - name: iso_7_2_5
     - name: iso_7_2_6
@@ -192,6 +210,47 @@ tests:
     - name: iso_8_2_5
     - name: iso_8_2_6
     - name: iso_8_2_7
+
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 1
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 125
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 126
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 250
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 251
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 375
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 376
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 500
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 501
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 625
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 626
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 750
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 751
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 875
+    - name: iso_8_2_8
+      generics:
+        /TB_TOP_CTU_CAN_FD/timeout: 300 ms
+        /TB_TOP_CTU_CAN_FD/elem_test_from: 876
+        /TB_TOP_CTU_CAN_FD/elem_test_to: 1008
 
     - name: iso_8_3_1
     - name: iso_8_3_2
