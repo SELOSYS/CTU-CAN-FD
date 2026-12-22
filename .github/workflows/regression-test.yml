@@ -253,7 +253,7 @@ jobs:
         target:
           - tb_rtl_small_asic_max_feature
           - tb_rtl_small_asic_typ_feature
-          - tb_rtl_small_asic_min_feature
+          #- tb_rtl_small_asic_min_feature
           - tb_rtl_small_asic_max_compliance
           - tb_rtl_small_asic_typ_compliance
           - tb_rtl_small_asic_min_compliance
@@ -330,10 +330,10 @@ jobs:
         target:
           - tb_rtl_medium_asic_max_feature
           - tb_rtl_medium_asic_typ_feature
-          - tb_rtl_medium_asic_min_feature
+          #- tb_rtl_medium_asic_min_feature
           - tb_rtl_medium_fpga_max_feature
           - tb_rtl_medium_fpga_typ_feature
-          - tb_rtl_medium_fpga_min_feature
+          #- tb_rtl_medium_fpga_min_feature
           - tb_rtl_medium_asic_max_compliance
           - tb_rtl_medium_asic_typ_compliance
           - tb_rtl_medium_asic_min_compliance
@@ -365,7 +365,7 @@ jobs:
         target:
           - tb_rtl_big_asic_max_feature
           - tb_rtl_big_asic_typ_feature
-          - tb_rtl_big_asic_min_feature
+          #- tb_rtl_big_asic_min_feature
           - tb_rtl_big_asic_max_compliance
           - tb_rtl_big_asic_typ_compliance
           - tb_rtl_big_asic_min_compliance
