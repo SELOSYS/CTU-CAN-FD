@@ -230,501 +230,38 @@ jobs:
     steps:
       - run: echo "All unit tests completed"
 
-  ##############################################################################
-  # RTL feature test stage
-  ##############################################################################
-
-  test_rtl_small_asic_max_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_unit_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          pwd
-          make tb_rtl_small_asic_max_feature
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_max_feature_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_max_feature_coverage
-          ls -la results/tb_rtl_small_asic_max_feature/tb_rtl_small_asic_max_feature.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_small_asic_max_feature
-          path: test/results
-
-  test_rtl_medium_asic_max_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_unit_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_medium_asic_max_feature
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_asic_max_feature_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_asic_max_feature_coverage
-          ls -la results/tb_rtl_medium_asic_max_feature/tb_rtl_medium_asic_max_feature.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_medium_asic_max_feature
-          path: test/results
-
-  test_rtl_big_asic_max_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_unit_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_big_asic_max_feature
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_big_asic_max_feature_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_big_asic_max_feature_coverage
-          ls -la results/tb_rtl_big_asic_max_feature/tb_rtl_big_asic_max_feature.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_big_asic_max_feature
-          path: test/results
-
-  test_rtl_medium_fpga_max_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_unit_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_medium_fpga_max_feature
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_fpga_max_feature_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_fpga_max_feature_coverage
-          ls -la results/tb_rtl_medium_fpga_max_feature/tb_rtl_medium_fpga_max_feature.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_medium_fpga_max_feature
-          path: test/results
-
-  test_rtl_medium_asic_typ_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_unit_done
-    continue-on-error: true
-    timeout-minutes: 180
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_medium_asic_typ_feature
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_asic_typ_feature_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_medium_asic_typ_feature_coverage
-          ls -la results/tb_rtl_medium_asic_typ_feature/tb_rtl_medium_asic_typ_feature.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_medium_asic_typ_feature
-          path: test/results
 
   ##############################################################################
-  # RTL feature gate (fan-in — add new feature jobs to needs here)
+  # DUT "small" configuration stage
   ##############################################################################
 
-  test_rtl_feature_done:
+  test_small:
+    name: small / ${{ matrix.target }}
     runs-on: [self-hosted, lds_runner]
     needs:
-      - test_rtl_small_asic_max_feature
-      - test_rtl_medium_asic_max_feature
-      - test_rtl_big_asic_max_feature
-      - test_rtl_medium_fpga_max_feature
-      - test_rtl_medium_asic_typ_feature
-    steps:
-      - run: echo "All RTL feature tests completed"
-
-  ##############################################################################
-  # RTL compliance test stage
-  ##############################################################################
-
-  test_rtl_small_asic_max_compliance:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_rtl_feature_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_small_asic_max_compliance
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_max_compliance_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_max_compliance_coverage
-          ls -la results/tb_rtl_small_asic_max_compliance/tb_rtl_small_asic_max_compliance.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_small_asic_max_compliance
-          path: test/results
-
-  test_rtl_small_asic_typ_compliance:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_rtl_feature_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_small_asic_typ_compliance
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_typ_compliance_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_typ_compliance_coverage
-          ls -la results/tb_rtl_small_asic_typ_compliance/tb_rtl_small_asic_typ_compliance.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_small_asic_typ_compliance
-          path: test/results
-
-  test_rtl_small_asic_min_compliance:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_rtl_feature_done
-    continue-on-error: true
-    timeout-minutes: 180
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_small_asic_min_compliance
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_min_compliance_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_min_compliance_coverage
-          ls -la results/tb_rtl_small_asic_min_compliance/tb_rtl_small_asic_min_compliance.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_small_asic_min_compliance
-          path: test/results
-
-  test_rtl_small_asic_sjw0_compliance:
-    runs-on: [self-hosted, lds_runner]
-    needs: test_rtl_feature_done
-    continue-on-error: true
-    timeout-minutes: 120
-    container: *sim_container
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_rtl_small_asic_sjw0_compliance
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_sjw0_compliance_logs
-
-      - name: Merge code coverage
-        if: always()
-        run: |
-          cd test
-          make tb_rtl_small_asic_sjw0_compliance_coverage
-          ls -la results/tb_rtl_small_asic_sjw0_compliance/tb_rtl_small_asic_sjw0_compliance.ncdb
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_rtl_small_asic_sjw0_compliance
-          path: test/results
-
-  ##############################################################################
-  # RTL compliance gate (fan-in — add new compliance jobs to needs here)
-  ##############################################################################
-
-  test_rtl_compliance_done:
-    runs-on: [self-hosted, lds_runner]
-    needs:
-      - test_rtl_small_asic_max_compliance
-      - test_rtl_small_asic_typ_compliance
-      - test_rtl_small_asic_min_compliance
-      - test_rtl_small_asic_sjw0_compliance
-    steps:
-      - run: echo "All RTL compliance tests completed"
-
-  ##############################################################################
-  # Gate-level simulation stage
-  ##############################################################################
-
-  test_gate_xilinx_medium_fpga_max_feature:
-    runs-on: [self-hosted, lds_runner]
-    needs:
-      - test_rtl_compliance_done
+      - test_unit_done
       - build_done
     continue-on-error: true
-    timeout-minutes: 100
+    timeout-minutes: 180
     container: *sim_container
     permissions:
       contents: read
       packages: read
-    steps:
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - tb_rtl_small_asic_max_feature
+          - tb_rtl_small_asic_typ_feature
+          - tb_rtl_small_asic_min_feature
+          - tb_rtl_small_asic_max_compliance
+          - tb_rtl_small_asic_typ_compliance
+          - tb_rtl_small_asic_min_compliance
+          - tb_rtl_small_asic_sjw0_compliance
+          - tb_rtl_small_asic_2mbit_reference
+          - tb_gate_xilinx_small_fpga_max_feature
+          - tb_gate_xilinx_small_fpga_max_compliance
+    steps: &dut_config_steps
       - name: Checkout CTU-CAN-FD
         uses: actions/checkout@v4
         with:
@@ -740,6 +277,7 @@ jobs:
           path: test/main_tb/iso-16845-compliance-tests/build
 
       - name: Download synthesis artifacts
+        if: startsWith(matrix.target, 'tb_gate_')
         uses: actions/download-artifact@v4
         with:
           name: synthesis
@@ -748,94 +286,111 @@ jobs:
       - name: Run test
         run: |
           cd test
-          make tb_gate_xilinx_medium_fpga_max_feature
+          make ${{ matrix.target }}
 
       - name: Generate logs
         if: always()
         run: |
           cd test
-          make tb_gate_xilinx_medium_fpga_max_feature_logs
+          make ${{ matrix.target }}_logs
+
+      - name: Merge code coverage
+        if: always() && startsWith(matrix.target, 'tb_rtl_')
+        run: |
+          cd test
+          make ${{ matrix.target }}_coverage
+          ls -la results/${{ matrix.target }}/${{ matrix.target }}.ncdb
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test_gate_xilinx_medium_fpga_max_feature
+          name: ${{ matrix.target }}
           path: test/results
 
-  test_gate_xilinx_small_fpga_max_compliance:
+  ##############################################################################
+  # DUT "medium" configuration stage
+  ##############################################################################
+
+  test_medium:
+    name: medium / ${{ matrix.target }}
     runs-on: [self-hosted, lds_runner]
     needs:
-      - test_rtl_compliance_done
+      - test_small
       - build_done
     continue-on-error: true
-    timeout-minutes: 100
+    timeout-minutes: 180
     container: *sim_container
     permissions:
       contents: read
       packages: read
-    steps:
-      - name: Checkout CTU-CAN-FD
-        uses: actions/checkout@v4
-        with:
-          repository: Logic-Design-Services/CTU-CAN-FD
-          submodules: recursive
-          token: ${{ secrets.ISO_COMPLIANCE_TESTS_PAT }}
-          fetch-depth: 1
-
-      - name: Download compliance lib
-        uses: actions/download-artifact@v4
-        with:
-          name: compliance-lib
-          path: test/main_tb/iso-16845-compliance-tests/build
-
-      - name: Download synthesis artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: synthesis
-          path: synthesis/Vivado/ci_benchmark
-
-      - name: Run test
-        run: |
-          cd test
-          make tb_gate_xilinx_small_fpga_max_compliance
-
-      - name: Generate logs
-        if: always()
-        run: |
-          cd test
-          make tb_gate_xilinx_small_fpga_max_compliance_logs
-
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test_gate_xilinx_small_fpga_max_compliance
-          path: test/results
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - tb_rtl_medium_asic_max_feature
+          - tb_rtl_medium_asic_typ_feature
+          - tb_rtl_medium_asic_min_feature
+          - tb_rtl_medium_fpga_max_feature
+          - tb_rtl_medium_fpga_typ_feature
+          - tb_rtl_medium_fpga_min_feature
+          - tb_rtl_medium_asic_max_compliance
+          - tb_rtl_medium_asic_typ_compliance
+          - tb_rtl_medium_asic_min_compliance
+          - tb_rtl_medium_asic_sjw0_compliance
+          - tb_rtl_medium_asic_2mbit_reference
+          - tb_gate_xilinx_medium_fpga_max_feature
+          - tb_gate_xilinx_medium_fpga_max_compliance
+    steps: *dut_config_steps
 
   ##############################################################################
-  # Gate simulation gate (fan-in — add new gate jobs to needs here)
+  # DUT "big" configuration stage
   ##############################################################################
 
-  test_gate_done:
+  test_big:
+    name: big / ${{ matrix.target }}
     runs-on: [self-hosted, lds_runner]
     needs:
-      - test_gate_xilinx_medium_fpga_max_feature
-      - test_gate_xilinx_small_fpga_max_compliance
-    steps:
-      - run: echo "All gate-level tests completed"
+      - test_medium
+      - build_done
+    continue-on-error: true
+    timeout-minutes: 180
+    container: *sim_container
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - tb_rtl_big_asic_max_feature
+          - tb_rtl_big_asic_typ_feature
+          - tb_rtl_big_asic_min_feature
+          - tb_rtl_big_asic_max_compliance
+          - tb_rtl_big_asic_typ_compliance
+          - tb_rtl_big_asic_min_compliance
+          - tb_rtl_big_asic_sjw0_compliance
+          - tb_rtl_big_asic_2mbit_reference
+          - tb_gate_xilinx_big_fpga_max_feature
+          - tb_gate_xilinx_big_fpga_max_compliance
+    steps: *dut_config_steps
 
   ##############################################################################
-  # Coverage stage
+  # Coverage stage - report per DUT configuration
   ##############################################################################
 
   process_coverage:
+    name: coverage / ${{ matrix.dut_config }}
     runs-on: [self-hosted, lds_runner]
-    needs: test_gate_done
+    needs: test_big
     container: *sim_container
     permissions:
       contents: read
       packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        dut_config: [small, medium, big]
     steps:
       - name: Checkout CTU-CAN-FD
         uses: actions/checkout@v4
@@ -848,34 +403,40 @@ jobs:
       - name: Download coverage artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: test_rtl_*
+          pattern: tb_rtl_${{ matrix.dut_config }}_*
           path: test/results
           merge-multiple: true
 
       - name: Merge code coverage and generate report
         run: |
           cd scripts
-          ./merge_nvc_coverage.sh
-          ls -la ../test/results/merged.ncdb
+          ./merge_nvc_coverage.sh ${{ matrix.dut_config }}
+          ls -la ../test/results/merged_${{ matrix.dut_config }}.ncdb
 
       - name: Export cobertura coverage report
         run: |
           cd test
-          nvc --cover-export --format=cobertura --output=results/cobertura_coverage.xml --relative results/merged.ncdb
+          nvc --cover-export --format=cobertura \
+              --output=results/cobertura_coverage_${{ matrix.dut_config }}.xml \
+              --relative results/merged_${{ matrix.dut_config }}.ncdb
 
       - name: Upload coverage artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: process_coverage
+          name: process_coverage_${{ matrix.dut_config }}
           path: |
-            test/results/merged.ncdb
-            test/results/code_coverage_report
-            test/results/cobertura_coverage.xml
+            test/results/merged_${{ matrix.dut_config }}.ncdb
+            test/results/code_coverage_report_${{ matrix.dut_config }}
+            test/results/cobertura_coverage_${{ matrix.dut_config }}.xml
+
+  ##############################################################################
+  # Test matrix
+  ##############################################################################
 
   generate_test_matrix:
     runs-on: [self-hosted, lds_runner]
-    needs: test_gate_done
+    needs: test_big
     container: *sim_container
     permissions:
       contents: read
@@ -892,7 +453,7 @@ jobs:
       - name: Download test result artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: test_rtl_*
+          pattern: tb_rtl_*
           merge-multiple: true
 
       - name: Generate test matrix
@@ -945,23 +506,38 @@ jobs:
 
       - name: Copy regression results
         run: |
-          cp -r _artifacts/test_*/* public/regression_results/
+          cp -r _artifacts/test_unit_*/* public/regression_results/
+          cp -r _artifacts/tb_*/*        public/regression_results/
 
       - name: Copy VRM test matrix
         run: |
           cp _artifacts/generate_test_matrix/VRM.html public/regression_results/
 
-      - name: Copy coverage HTML report
+      - name: Copy coverage reports (HTML, Cobertura XML, merged database)
         run: |
-          cp -r _artifacts/process_coverage/code_coverage_report/* public/code_coverage_report/
+          for cfg in small medium big; do
+            src=_artifacts/process_coverage_${cfg}
+            mkdir -p public/code_coverage_report/${cfg}
+            cp -r ${src}/code_coverage_report_${cfg}/* public/code_coverage_report/${cfg}/
+            cp ${src}/cobertura_coverage_${cfg}.xml public/
+            cp ${src}/merged_${cfg}.ncdb public/
+          done
 
-      - name: Copy Cobertura XML
-        run: |
-          cp _artifacts/process_coverage/cobertura_coverage.xml public/
-
-      - name: Copy Merged coverage database
-        run: |
-          cp _artifacts/process_coverage/merged.ncdb public/merged.ncdb
+          # Landing page, keeps the README coverage badge link working
+          cat > public/code_coverage_report/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html>
+          <head><meta charset="utf-8"><title>CTU CAN FD - Code coverage</title></head>
+          <body>
+            <h1>CTU CAN FD - Code coverage per DUT configuration</h1>
+            <ul>
+              <li><a href="small/index.html">Small configuration</a></li>
+              <li><a href="medium/index.html">Medium configuration</a></li>
+              <li><a href="big/index.html">Big configuration</a></li>
+            </ul>
+          </body>
+          </html>
+          HTML
 
       - name: Synthesis results
         run: |
