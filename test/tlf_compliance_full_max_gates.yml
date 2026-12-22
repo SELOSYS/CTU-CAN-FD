@@ -78,8 +78,9 @@ tests:
         /TB_TOP_CTU_CAN_FD/elem_test_from: 8
         /TB_TOP_CTU_CAN_FD/elem_test_to: 8
 
-    # Do not run 7_2_4_a and 7_2_4_b. These are non-standard tests that aim only
-    # to increase code-coverage of DUT on RTL
+    # Do not run 7_2_4_a and 7_2_4_b. These are non-standard tests that
+    # aim only to increase code-coverage of DUT, enough to run on single
+    # bit-rate on RTL
 
     - name: iso_7_2_5
     - name: iso_7_2_6
