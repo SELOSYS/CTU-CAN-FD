@@ -83,7 +83,7 @@ context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
 
 use ctu_can_fd_tb.tb_top_pkg.all;
-use ctu_can_fd_tb.func_cov_agent_pkg.all;
+use ctu_can_fd_tb.func_cov_pkg.all;
 
 entity ctu_can_fd_vip is
     generic(
@@ -482,7 +482,7 @@ begin
     ---------------------------------------------------------------------------
     g_func_cov : if (func_cov_en) generate
 
-        i_func_cov_agent : func_cov_agent
+        i_func_cov_top : func_cov_top
         generic map (
             G_RX_BUFF_SIZE      => G_RX_BUF_SIZE,
             G_TXT_BUFFER_COUNT  => G_TXT_BUF_COUNT
