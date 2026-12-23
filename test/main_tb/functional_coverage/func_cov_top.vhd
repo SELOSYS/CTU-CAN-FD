@@ -83,7 +83,7 @@
 Library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 
-entity func_cov_agent is
+entity func_cov_top is
     generic (
         -- RX Buffer size
         G_RX_BUFF_SIZE              :     natural range 32 to 4096;
@@ -97,7 +97,7 @@ entity func_cov_agent is
     );
 end entity;
 
-architecture tb of func_cov_agent is
+architecture tb of func_cov_top is
 
     signal clk_delayed : std_logic;
 

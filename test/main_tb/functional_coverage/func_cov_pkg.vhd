@@ -79,9 +79,9 @@
 library ctu_can_fd_tb;
 context ctu_can_fd_tb.tb_common_context;
 
-package func_cov_agent_pkg is
+package func_cov_pkg is
 
-    component func_cov_agent is
+    component func_cov_top is
         generic (
             -- RX Buffer size
             G_RX_BUFF_SIZE              :     natural range 32 to 4096;
@@ -97,6 +97,6 @@ package func_cov_agent_pkg is
 
 end package;
 
-package body func_cov_agent_pkg is
+package body func_cov_pkg is
 
 end package body;
