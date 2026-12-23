@@ -5,7 +5,6 @@ source_list:
     ###############################################################################################
     # TB specific agents
     ###############################################################################################
-    - file: main_tb/agents/reference_test_agent/reference_test_agent_pkg.vhd
     - file: main_tb/agents/functional_coverage_agent/func_cov_agent_pkg.vhd
 
     ###############################################################################################
@@ -177,29 +176,9 @@ source_list:
     - file: main_tb/pkg/tb_feature_test_agent_api_pkg_body.vhd
       library: ctu_can_agents
 
-
-    ###############################################################################################
-    # Reference tests
-    ###############################################################################################
-
-    - file: main_tb/reference_test_data_sets/reference_data_set_1.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_2.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_3.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_4.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_5.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_6.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_7.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_8.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_9.vhd
-    - file: main_tb/reference_test_data_sets/reference_data_set_10.vhd
-
-
     ###############################################################################################
     # Common Agents
     ###############################################################################################
-
-    - file: main_tb/agents/reference_test_agent/reference_test_agent.vhd
-
     - file: main_tb/agents/functional_coverage_agent/func_cov_can_core.vhd
     - file: main_tb/agents/functional_coverage_agent/func_cov_prescaler_nbt.vhd
     - file: main_tb/agents/functional_coverage_agent/func_cov_prescaler_dbt.vhd

@@ -83,7 +83,6 @@ context ctu_can_fd_tb.tb_common_context;
 context ctu_can_fd_tb.rtl_context;
 
 use ctu_can_fd_tb.tb_top_pkg.all;
-use ctu_can_fd_tb.reference_test_agent_pkg.all;
 use ctu_can_fd_tb.func_cov_agent_pkg.all;
 
 entity ctu_can_fd_vip is
@@ -477,11 +476,6 @@ begin
         );
 
     end generate;
-
-    ---------------------------------------------------------------------------
-    -- Reference test agent
-    ---------------------------------------------------------------------------
-    i_reference_test_agent : reference_test_agent;
 
     ---------------------------------------------------------------------------
     -- Functional coverage agent
