@@ -177,8 +177,8 @@ def load_tgt_tlf(vu, tgt, tgt_name):
         janus_opts.append("--coverage-db")
         covdb_path = "vunit_out/code_coverage/{}_{}.jcdb".format(tgt_name, test_name)
         janus_opts.append(covdb_path)
-        #janus_opts.append("--coverage-exclude")
-        #janus_opts.append("*")
+        janus_opts.append("--coverage-exclude")
+        janus_opts.append("*")
         janus_opts.append("--coverage-include")
         janus_opts.append("/tb_top_ctu_can_fd/i_dut/*")
 
