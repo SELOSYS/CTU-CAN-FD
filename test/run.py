@@ -181,6 +181,8 @@ def load_tgt_tlf(vu, tgt, tgt_name):
         janus_opts.append("*")
         janus_opts.append("--coverage-include")
         janus_opts.append("/tb_top_ctu_can_fd/i_dut/*")
+        janus_opts.append("--vhpi")
+        janus_opts.append("main_tb/iso-16845-compliance-tests/build/Debug/src/cosimulation/libNVC_VHPI_COSIM_LIB.so")
 
         sim_opts["janushdl.sim_flags"] = janus_opts
 
