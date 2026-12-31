@@ -169,6 +169,23 @@ def load_tgt_tlf(vu, tgt, tgt_name):
         sim_opts["nvc.heap_size"] = '256m'
         sim_opts["nvc.sim_flags"] = ['--ieee-warnings=off', "--dump-arrays"]
 
+        #######################################################################
+        # Set Janus HDL options
+        #######################################################################
+        janus_opts = []
+        janus_opts.append("--coverage")
+        janus_opts.append("--coverage-db")
+        covdb_path = "vunit_out/code_coverage/{}_{}.jcdb".format(tgt_name, test_name)
+        janus_opts.append(covdb_path)
+        janus_opts.append("--coverage-exclude")
+        janus_opts.append("*")
+        janus_opts.append("--coverage-include")
+        janus_opts.append("/tb_top_ctu_can_fd/i_dut/*")
+        janus_opts.append("--vhpi")
+        janus_opts.append("main_tb/iso-16845-compliance-tests/build/Debug/src/cosimulation/libNVC_VHPI_COSIM_LIB.so")
+
+        sim_opts["janushdl.sim_flags"] = janus_opts
+
         # Create the test
         tb.add_config(test_name, generics=filtered_generics, sim_options=sim_opts)
 
@@ -206,6 +223,7 @@ if __name__ == '__main__':
         sys.exit(1)
 
     vu = VUnit.from_argv()
+    vu.add_package("vunit-janushdl", allow_setup=True)
     vu.add_vhdl_builtins()
 
     first = True
@@ -227,6 +245,16 @@ if __name__ == '__main__':
 
     add_compliance_lib = True if ("compliance" in tgt_pattern) or ("reference" in tgt_pattern) else False
     set_glob_options(vu, add_compliance_lib)
+
+    # JanusHDL Vunit backend analyses all files at once, need fixed compile
+    # options for all files
+    janus_opts = []
+    janus_opts.append("--psl")
+    janus_opts.append("--warnings")
+    janus_opts.append("all")
+    janus_opts.append("--ieee-warnings")
+    janus_opts.append("off")
+    vu.set_compile_option("janushdl.a_flags", janus_opts, allow_empty=True)
 
     # Run
     vu.main()

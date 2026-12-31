@@ -984,7 +984,7 @@ begin
     --       Error frame transmission starts!
 
     -- psl no_stuff_bit_in_error_frame_2_asrt : assert never
-    --  ({pc_dbg.is_err = '1'; pc_dbg.is_err = '1' and destuffed = '1'})
+    --  {pc_dbg.is_err = '1'; pc_dbg.is_err = '1' and destuffed = '1'}
     --  report "Stuff bits not allowed in Error frame!";
 
     -- psl no_stuff_bit_in_overload_frame_asrt : assert never
