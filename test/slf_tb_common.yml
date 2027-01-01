@@ -18,6 +18,7 @@ source_list:
     ###############################################################################################
     - file: main_tb/feature_tests/settings_tbfbo_ftest.vhd
     - file: main_tb/feature_tests/settings_nisofd_ftest.vhd
+    - file: main_tb/feature_tests/crc_issue_test.vhd
     - file: main_tb/feature_tests/settings_pex_ftest.vhd
     - file: main_tb/feature_tests/status_eft_ftest.vhd
     - file: main_tb/feature_tests/fault_state_ftest.vhd
