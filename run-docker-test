@@ -26,6 +26,7 @@ else
     #"
     docker run --rm -ti --user=root -e DISPLAY=$DISPLAY -e CTU_TB_TOP_TARGET="tb_ctu_can_fd_rtl_vunit" -v /tmp/.X11-unix:/tmp/.X11-unix \
         -v "$d:/build" --user $(id -u):$(id -g) --memory 64G --device /dev/dri:/dev/dri \
+        -e XAUTHORITY=/tmp/.docker.xauth -v "$XAUTHORITY:/tmp/.docker.xauth:ro" \
         ghcr.io/selosys/digital-simulation:latest \
         /build/run-docker-test "$@"
 fi
